@@ -1,0 +1,8 @@
+Django>=4.2
+django-axes>=6.0
+gunicorn
+whitenoise
+psycopg2-binary
+requests
+urllib3
+python-dotenv

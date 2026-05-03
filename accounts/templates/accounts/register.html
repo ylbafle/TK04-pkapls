@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>daftar - ride hailing</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="form-container">
+        <h2>bikin akun baru ✨</h2>
+
+        <form method="post">
+            <!-- wajib ada buat form post -->
+            {% csrf_token %}
+
+            <!-- ngerender field form dari django otomatis -->
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    
+                    <!-- nampilin error per field kalo ada (misal username udah kepake) -->
+                    {% if field.errors %}
+                        <span style="color: #991b1b; font-size: 0.8rem; display: block; margin-top: 0.25rem;">
+                            {{ field.errors.0 }}
+                        </span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn-primary">daftar sekarang</button>
+        </form>
+        
+        <div class="text-center">
+            udah punya akun? <a href="{% url 'login' %}">login aja</a>
+        </div>
+    </div>
+</body>
+</html>

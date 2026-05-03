@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>login - ride hailing</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="form-container">
+        <h2>selamat datang! 🚕</h2>
+
+        <!-- nampilin pesan error (misal pas kena lockout) atau sukses -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            <!-- wajib ada buat cegah csrf attack -->
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="id_username">username</label>
+                <input type="text" name="username" id="id_username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="id_password">password</label>
+                <input type="password" name="password" id="id_password" required>
+            </div>
+            
+            <button type="submit" class="btn-primary">masuk</button>
+        </form>
+        
+        <div class="text-center">
+            belum punya akun? <a href="{% url 'register' %}">daftar di sini</a>
+        </div>
+    </div>
+</body>
+</html>
