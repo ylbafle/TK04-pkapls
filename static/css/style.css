@@ -30,11 +30,20 @@ body {
     color: var(--text-main);
     line-height: 1.6;
     display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh; /* biar posisinya di tengah layar pas login */
+    flex-direction: column; /* navbar di atas, konten di tengah, footer di bawah */
+    min-height: 100vh;
+    margin: 0; /* margin 0 biar ga ada celah putih */
 }
 
+/* GANTI BAGIAN MAIN-CONTENT INI */
+.main-content {
+    flex: 1; /* Biar dia menuhin sisa ruang kosong antara navbar & footer */
+    display: flex;
+    justify-content: center; /* Konten di tengah secara horizontal */
+    align-items: center; /* Konten di tengah secara vertikal */
+    padding: 2rem;
+    width: 100%; /* Pastikan lebarnya 100% */
+}
 /* styling buat form container (login/register) */
 .form-container {
     background-color: var(--white);
@@ -150,4 +159,131 @@ body {
     width: 64px;
     height: 64px;
     stroke: var(--primary); 
+}
+
+/* ================= DASHBOARD LAYOUT ================= */
+
+.dashboard-container {
+    width: 100%;
+    max-width: 900px; /* lebih lebar dari form login biar muat banyak card */
+    margin: 0 auto;
+    background-color: var(--bg-color);
+}
+
+.welcome-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.welcome-header h2 {
+    color: var(--text-main);
+    font-weight: 700;
+}
+
+/* bikin card berjejer rapi ke samping, dan otomatis ke bawah kalo layar sempit */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+/* styling buat kotak menunya */
+.dash-card {
+    background-color: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    text-decoration: none; /* ngilangin garis bawah link */
+    color: var(--text-main);
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* efek interaktif pas disorot mouse */
+.dash-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 8px 16px rgba(255, 166, 33, 0.1);
+    transform: translateY(-4px);
+}
+
+/* ukuran dan warna icon di dalem card */
+.dash-card svg {
+    width: 48px;
+    height: 48px;
+    stroke: var(--primary);
+    margin-bottom: 1rem;
+}
+
+.dash-card h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.dash-card p {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+/* Navbar */
+.navbar {
+    background-color: var(--white);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between; /* Pisahin logo (kiri) & menu (kanan) */
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    position: sticky; /* Bikin nempel di atas */
+    top: 0;
+    width: 100%;
+    z-index: 1000; /* Biar ga ketutup elemen lain */
+}
+
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.nav-brand svg {
+    width: 32px;
+    height: 32px;
+    stroke: var(--primary);
+}
+
+.nav-links {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.nav-links a:hover {
+    color: var(--primary);
+}
+
+/* ================= FOOTER ================= */
+.footer {
+    text-align: center;
+    padding: 1.5rem;
+    background-color: var(--white);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    border-top: 1px solid var(--border-color);
+    margin-top: auto; /* Ini sihirnya biar footer selalu nempel di bawah */
+    width: 100%;
 }

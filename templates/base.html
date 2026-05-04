@@ -1,0 +1,26 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CyberJek - Ride Hailing{% endblock %}</title>
+    <!-- naikin versinya lagi biar css barunya ke-load -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.7">
+</head>
+<body>
+
+    <!-- Manggil navbar di atas -->
+    {% include 'navbar.html' %}
+
+    <!-- Konten form/dashboard bakal masuk ke sini -->
+    <main class="main-content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Manggil footer di bawah -->
+    {% include 'footer.html' %}
+
+</body>
+</html>

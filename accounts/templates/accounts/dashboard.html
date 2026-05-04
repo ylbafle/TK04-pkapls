@@ -1,63 +1,133 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Ride Hailing</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.2">
-</head>
-<body>
-    <!-- kita pake form-container yang udah ada biar tetep clean kotak putih di tengah -->
-    <div class="form-container" style="max-width: 600px;"> <!-- dilebarin dikit -->
-        
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - CyberJek{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    
+    <div class="welcome-header">
         <h2>Halo, {{ user.username }}! 👋</h2>
-        <p class="text-center" style="margin-bottom: 1.5rem;">
-            Role Anda saat ini: <strong>{{ user.get_role_display|default:user.role }}</strong>
+        <p style="color: var(--text-muted);">
+            Masuk sebagai: <strong>{{ user.get_role_display|default:user.role }}</strong>
         </p>
-
-        <!-- logic tampilan based on user role -->
-
-        {% if user.role == 'penumpang' %}
-            <!-- menu khusus penumpang -->
-            <div style="background-color: var(--bg-color); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
-                <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-main);">Menu Penumpang</h3>
-                <button class="btn-primary" style="margin-bottom: 0.5rem;">Pesan Ojek Sekarang</button>
-                <button class="btn-primary" style="background-color: var(--white); color: var(--primary); border: 1px solid var(--primary);">Lihat Riwayat Pesanan</button>
-            </div>
-
-        {% elif user.role == 'pengemudi' %}
-            <!-- menu khusus pengemudi -->
-            <div style="background-color: var(--bg-color); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
-                <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-main);">Menu Pengemudi</h3>
-                <button class="btn-primary" style="margin-bottom: 0.5rem;">Cari Pesanan Masuk</button>
-                <button class="btn-primary" style="background-color: var(--white); color: var(--primary); border: 1px solid var(--primary);">Penghasilan Saya</button>
-            </div>
-
-        {% elif user.role == 'penyedia_layanan' %}
-            <!-- menu khusus penyedia layanan (admin) -->
-            <div style="background-color: var(--bg-color); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
-                <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-main);">Menu Admin (Penyedia Layanan)</h3>
-                <a href="/admin/" style="display: block; text-decoration: none;">
-                    <button class="btn-primary" style="margin-bottom: 0.5rem;">Kelola Master Data (Panel Admin)</button>
-                </a>
-            </div>
-            
-        {% else %}
-            <!-- fallback kalau rolenya kosong atau blm diset -->
-            <div class="alert alert-error">
-                Role Anda belum terdaftar dengan benar di sistem.
-            </div>
-        {% endif %}
-
-        <!-- tombol logout buat semua role -->
-        <form method="post" action="{% url 'logout' %}" style="margin-top: 2rem;">
-            {% csrf_token %}
-            <button type="submit" style="width: 100%; padding: 0.75rem; border-radius: 8px; background-color: #fee2e2; color: #991b1b; border: 1px solid #f87171; font-weight: 600; cursor: pointer;">
-                Keluar (Logout)
-            </button>
-        </form>
-
     </div>
-</body>
-</html>
+
+    <!-- ================= DASHBOARD PENUMPANG ================= -->
+    {% if user.role == 'penumpang' %}
+        <div class="card-grid">
+            <a href="#" class="dash-card">
+                <!-- icon map pin -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <h3>Pesan Ojek</h3>
+                <p>Cari driver di sekitarmu</p>
+            </a>
+
+            <a href="#" class="dash-card">
+                <!-- icon history -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <h3>Riwayat Pesanan</h3>
+                <p>Lihat perjalanan sebelumnya</p>
+            </a>
+
+            <a href="#" class="dash-card">
+                <!-- icon dompet -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+                    <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+                    <path d="M18 12h-4v4h4v-4z"></path>
+                </svg>
+                <h3>Dompet Digital</h3>
+                <p>Isi saldo dan kelola dana</p>
+            </a>
+        </div>
+
+    <!-- ================= DASHBOARD PENGEMUDI ================= -->
+    {% elif user.role == 'pengemudi' %}
+        <div class="card-grid">
+            <a href="#" class="dash-card">
+                <!-- icon radar/search -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 2v20"></path>
+                    <path d="M2 12h20"></path>
+                </svg>
+                <h3>Cari Orderan</h3>
+                <p>Lihat pesanan masuk terdekat</p>
+            </a>
+
+            <a href="#" class="dash-card">
+                <!-- icon list -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+                <h3>Riwayat Pekerjaan</h3>
+                <p>Detail orderan yang diselesaikan</p>
+            </a>
+
+            <a href="#" class="dash-card">
+                <!-- icon dollar -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+                <h3>Pendapatan</h3>
+                <p>Cek total penghasilanmu</p>
+            </a>
+        </div>
+
+    <!-- ================= DASHBOARD ADMIN (PENYEDIA LAYANAN) ================= -->
+    {% elif user.role == 'penyedia_layanan' %}
+        <div class="card-grid">
+            <a href="/admin/" class="dash-card">
+                <!-- icon database -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                </svg>
+                <h3>Master Data</h3>
+                <p>Kelola data utama sistem</p>
+            </a>
+
+            <a href="#" class="dash-card">
+                <!-- icon users -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <h3>Kelola Pengguna</h3>
+                <p>Pantau akun penumpang & driver</p>
+            </a>
+
+            <a href="#" class="dash-card">
+                <!-- icon activity chart -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                <h3>Pantau Transaksi</h3>
+                <p>Lihat aktivitas pesanan live</p>
+            </a>
+        </div>
+    
+    {% else %}
+        <!-- fallback kalau rolenya kosong -->
+        <div class="alert alert-error">
+            Wah, role Anda belum diset dengan benar di database.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
