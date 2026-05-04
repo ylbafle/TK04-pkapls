@@ -3,6 +3,7 @@ from django.contrib.auth import login, authenticate, logout
 from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
 from .forms import CustomUserCreationForm
+from django.contrib.auth.decorators import login_required
 
 def register_view(request):
     if request.user.is_authenticated:
@@ -25,29 +26,28 @@ def register_view(request):
 
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect('/admin/')
+        return redirect('dashboard') # ubah dari /admin/ ke dashboard
 
     if request.method == 'POST':
-        # security 1 (code injection): input login divalidasi aman pake authenticationform
         form = AuthenticationForm(request, data=request.POST)
         if form.is_valid():
             username = form.cleaned_data.get('username')
             password = form.cleaned_data.get('password')
-            
-            # security 4 (sql injection): cari data usernya pake fungsi bawaan orm django
-            user = authenticate(username=username, password=password)
+            user = authenticate(request, username=username, password=password)
             if user is not None:
-                # security 2 (broken auth): bikinin session token baru yg aman buat si user
                 login(request, user)
-                return redirect('/admin/')
+                return redirect('dashboard') # ubah juga yang di sini ya
         else:
-            # library django-axes di belakang layar catet gagal login ini buat kunci akun kalo udah 5x gagal
             messages.error(request, 'username atau password salah.')
     else:
         form = AuthenticationForm()
 
     return render(request, 'accounts/login.html', {'form': form})
 
+@login_required(login_url='login')
+def dashboard_view(request):
+    # kita lempar data user ke html biar bisa dicek rolenya
+    return render(request, 'accounts/dashboard.html', {'user': request.user})
 
 def logout_view(request):
     # security 2 (broken auth): hancurin session tokennya aupaya beneran expired abis dia logout

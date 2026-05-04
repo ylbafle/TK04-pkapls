@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Ride Hailing</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.2">
+</head>
+<body>
+    <!-- kita pake form-container yang udah ada biar tetep clean kotak putih di tengah -->
+    <div class="form-container" style="max-width: 600px;"> <!-- dilebarin dikit -->
+        
+        <h2>Halo, {{ user.username }}! 👋</h2>
+        <p class="text-center" style="margin-bottom: 1.5rem;">
+            Role Anda saat ini: <strong>{{ user.get_role_display|default:user.role }}</strong>
+        </p>
+
+        <!-- logic tampilan based on user role -->
+
+        {% if user.role == 'penumpang' %}
+            <!-- menu khusus penumpang -->
+            <div style="background-color: var(--bg-color); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-main);">Menu Penumpang</h3>
+                <button class="btn-primary" style="margin-bottom: 0.5rem;">Pesan Ojek Sekarang</button>
+                <button class="btn-primary" style="background-color: var(--white); color: var(--primary); border: 1px solid var(--primary);">Lihat Riwayat Pesanan</button>
+            </div>
+
+        {% elif user.role == 'pengemudi' %}
+            <!-- menu khusus pengemudi -->
+            <div style="background-color: var(--bg-color); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-main);">Menu Pengemudi</h3>
+                <button class="btn-primary" style="margin-bottom: 0.5rem;">Cari Pesanan Masuk</button>
+                <button class="btn-primary" style="background-color: var(--white); color: var(--primary); border: 1px solid var(--primary);">Penghasilan Saya</button>
+            </div>
+
+        {% elif user.role == 'penyedia_layanan' %}
+            <!-- menu khusus penyedia layanan (admin) -->
+            <div style="background-color: var(--bg-color); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-main);">Menu Admin (Penyedia Layanan)</h3>
+                <a href="/admin/" style="display: block; text-decoration: none;">
+                    <button class="btn-primary" style="margin-bottom: 0.5rem;">Kelola Master Data (Panel Admin)</button>
+                </a>
+            </div>
+            
+        {% else %}
+            <!-- fallback kalau rolenya kosong atau blm diset -->
+            <div class="alert alert-error">
+                Role Anda belum terdaftar dengan benar di sistem.
+            </div>
+        {% endif %}
+
+        <!-- tombol logout buat semua role -->
+        <form method="post" action="{% url 'logout' %}" style="margin-top: 2rem;">
+            {% csrf_token %}
+            <button type="submit" style="width: 100%; padding: 0.75rem; border-radius: 8px; background-color: #fee2e2; color: #991b1b; border: 1px solid #f87171; font-weight: 600; cursor: pointer;">
+                Keluar (Logout)
+            </button>
+        </form>
+
+    </div>
+</body>
+</html>
