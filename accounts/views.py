@@ -54,7 +54,19 @@ def login_view(request):
 @login_required(login_url='login')
 def dashboard_view(request):
     # kita lempar data user ke html biar bisa dicek rolenya
-    return render(request, 'accounts/dashboard.html', {'user': request.user})
+    context = {'user': request.user}
+    
+    # Jika penyedia, tambahkan statistik untuk admin dashboard
+    if request.user.role == 'penyedia':
+        context.update({
+            'total_penumpang': CustomUser.objects.filter(role='penumpang').count(),
+            'total_pengemudi': CustomUser.objects.filter(role='pengemudi').count(),
+            'active_drivers': CustomUser.objects.filter(role='pengemudi', is_active=True).count(),
+            'total_pesanan': Pesanan.objects.count(),
+            'total_rating': Rating.objects.count(),
+        })
+    
+    return render(request, 'accounts/dashboard.html', context)
 def penyedia_required(view_func):
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
@@ -67,21 +79,9 @@ def penyedia_required(view_func):
 
 
 @penyedia_required
-def penyedia_dashboard(request):
-    total_penumpang = CustomUser.objects.filter(role='penumpang').count()
-    total_pengemudi = CustomUser.objects.filter(role='pengemudi').count()
-    active_drivers = CustomUser.objects.filter(role='pengemudi', is_active=True).count()
-    total_pesanan = Pesanan.objects.count()
-    total_rating = Rating.objects.count()
-
-    context = {
-        'total_penumpang': total_penumpang,
-        'total_pengemudi': total_pengemudi,
-        'active_drivers': active_drivers,
-        'total_pesanan': total_pesanan,
-        'total_rating': total_rating,
-    }
-    return render(request, 'accounts/penyedia_dashboard.html', context)
+def penyedia_redirect(request):
+    """Redirect ke dashboard yang sekarang sudah unified"""
+    return redirect('dashboard')
 
 
 @penyedia_required

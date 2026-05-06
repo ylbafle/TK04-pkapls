@@ -1,50 +1,285 @@
 {% extends 'base.html' %}
 
-{% block title %}Riwayat Pesanan{% endblock %}
+{% block title %}Riwayat Pesanan - CyberJek{% endblock %}
 
 {% block content %}
+<style>
+    :root {
+        --primary-orange: #FF6B00;
+        --primary-light: #FFF5EE;
+        --text-dark: #2D3436;
+        --text-muted: #636E72;
+        --border-color: #F0F0F0;
+        --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        --transition: all 0.2s ease;
+        
+        /* Status Colors */
+        --status-pending: #F39C12; /* Mencari Driver */
+        --status-process: #3498DB; /* Menuju Lokasi / Diantar */
+        --status-success: #27AE60; /* Selesai */
+        --status-danger: #E74C3C;  /* Dibatalkan */
+    }
+
+    .dashboard-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+        font-family: 'Inter', -apple-system, sans-serif;
+    }
+
+    /* Header */
+    .welcome-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 2rem;
+        border-left: 6px solid var(--primary-orange);
+    }
+
+    .welcome-header h2 {
+        font-size: 1.75rem;
+        color: var(--text-dark);
+        margin: 0 0 0.5rem 0;
+    }
+
+    /* Search Section */
+    .search-section {
+        background: white;
+        padding: 1.25rem;
+        border-radius: 12px;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 1.5rem;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 10px;
+    }
+
+    .search-form input {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        outline: none;
+        transition: var(--transition);
+    }
+
+    .search-form input:focus {
+        border-color: var(--primary-orange);
+        box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
+    }
+
+    .search-form button {
+        background: var(--primary-orange);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Table Styling */
+    .table-container {
+        background: white;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .table th {
+        background: #FDFDFD;
+        padding: 1rem 1.5rem;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .table td {
+        padding: 1.25rem 1.5rem;
+        color: var(--text-dark);
+        border-bottom: 1px solid var(--border-color);
+        font-size: 0.9rem;
+        vertical-align: middle;
+    }
+
+    .table tr:hover {
+        background-color: #FAFAFA;
+    }
+
+    /* Badges */
+    .badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        display: inline-block;
+    }
+
+    /* Layanan Badges */
+    .layanan-normal { background: #E0E0E0; color: #424242; }
+    .layanan-hemat { background: #E8F5E9; color: #2E7D32; }
+    .layanan-premium { background: #FFF3E0; color: #E65100; border: 1px solid #FFE0B2; }
+
+    /* Status Pills */
+    .status-pill {
+        padding: 0.3rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    .status-mencari { background: #FFF4E5; color: #D35400; }
+    .status-proses { background: #EBF5FB; color: #2980B9; }
+    .status-selesai { background: #EAFAF1; color: #27AE60; }
+    .status-batal { background: #FDEDEC; color: #C0392B; }
+
+    /* Route info */
+    .route-box {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 0.85rem;
+    }
+    .route-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    .route-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-top: 5px;
+        flex-shrink: 0;
+    }
+    .dot-start { background: var(--primary-orange); }
+    .dot-end { background: #34495E; }
+
+    .user-info {
+        display: flex;
+        flex-direction: column;
+    }
+    .user-info .name { font-weight: 700; color: var(--text-dark); }
+    .user-info .sub { font-size: 0.75rem; color: var(--text-muted); }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem !important;
+        color: var(--text-muted);
+    }
+
+    @media (max-width: 992px) {
+        .table-responsive { overflow-x: auto; }
+    }
+</style>
+
 <div class="dashboard-container">
     <div class="welcome-header">
         <h2>Riwayat Pesanan</h2>
-        <p style="color: var(--text-muted);">Lihat semua pesanan dalam sistem.</p>
+        <p style="margin: 0; color: var(--text-muted);">Pantau seluruh alur transaksi dan perjalanan dalam sistem CyberJek.</p>
     </div>
 
-    <form method="get" class="search-form">
-        <input type="text" name="q" value="{{ query }}" placeholder="Cari lokasi, status, atau username" />
-        <button type="submit">Cari</button>
-    </form>
+    <div class="search-section">
+        <form method="get" class="search-form">
+            <input type="text" name="q" value="{{ query }}" placeholder="Cari lokasi, status, atau username penumpang/pengemudi..." />
+            <button type="submit">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                Filter Pesanan
+            </button>
+        </form>
+    </div>
 
-    <div class="table-responsive">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Penumpang</th>
-                    <th>Pengemudi</th>
-                    <th>Layanan</th>
-                    <th>Status</th>
-                    <th>Jemput / Tujuan</th>
-                    <th>Waktu Pesan</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for pesanan in pesanan_list %}
+    <div class="table-container">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
                     <tr>
-                        <td>{{ pesanan.id }}</td>
-                        <td>{{ pesanan.penumpang.username }}</td>
-                        <td>{% if pesanan.pengemudi %}{{ pesanan.pengemudi.username }}{% else %}-{% endif %}</td>
-                        <td>{% if pesanan.layanan == 'normalJek' %}NormalJek{% elif pesanan.layanan == 'hematJek' %}HematJek{% elif pesanan.layanan == 'premiumJek' %}PremiumJek{% else %}{{ pesanan.layanan }}{% endif %}</td>
-                        <td>{{ pesanan.get_status_display }}</td>
-                        <td>{{ pesanan.titik_jemput }} → {{ pesanan.titik_tujuan }}</td>
-                        <td>{{ pesanan.waktu_pesan }}</td>
+                        <th>ID</th>
+                        <th>Para Pihak</th>
+                        <th>Layanan</th>
+                        <th>Status</th>
+                        <th>Rute Perjalanan</th>
+                        <th>Waktu Pesan</th>
                     </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="7">Tidak ada pesanan ditemukan.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for pesanan in pesanan_list %}
+                        <tr>
+                            <td><strong style="color: var(--text-muted);">#{{ pesanan.id }}</strong></td>
+                            <td>
+                                <div class="user-info">
+                                    <span class="name">{{ pesanan.penumpang.username }}</span>
+                                    <span class="sub">Driver: {% if pesanan.pengemudi %}{{ pesanan.pengemudi.username }}{% else %}<i style="color: #CCC;">Belum ada</i>{% endif %}</span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if pesanan.layanan == 'normalJek' %}
+                                    <span class="badge layanan-normal">NormalJek</span>
+                                {% elif pesanan.layanan == 'hematJek' %}
+                                    <span class="badge layanan-hemat">HematJek</span>
+                                {% elif pesanan.layanan == 'premiumJek' %}
+                                    <span class="badge layanan-premium">PremiumJek</span>
+                                {% else %}
+                                    <span class="badge layanan-normal">{{ pesanan.layanan }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% with status=pesanan.status %}
+                                <span class="status-pill 
+                                    {% if status == 'mencari' %}status-mencari
+                                    {% elif status == 'selesai' %}status-selesai
+                                    {% elif status == 'batal' %}status-batal
+                                    {% else %}status-proses{% endif %}">
+                                    {{ pesanan.get_status_display }}
+                                </span>
+                                {% endwith %}
+                            </td>
+                            <td>
+                                <div class="route-box">
+                                    <div class="route-item">
+                                        <span class="route-dot dot-start"></span>
+                                        <span>{{ pesanan.titik_jemput }}</span>
+                                    </div>
+                                    <div class="route-item">
+                                        <span class="route-dot dot-end"></span>
+                                        <span style="font-weight: 600;">{{ pesanan.titik_tujuan }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="color: var(--text-muted); font-size: 0.85rem;">
+                                {{ pesanan.waktu_pesan|date:"d M Y" }}<br>
+                                {{ pesanan.waktu_pesan|date:"H:i" }} WIB
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#E0E0E0" stroke-width="1.5" style="margin-bottom: 1rem;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                                <p style="font-size: 1.1rem; margin: 0;">Tidak ada pesanan ditemukan.</p>
+                                <p style="font-size: 0.9rem;">Cobalah kata kunci pencarian lain atau cek kembali nanti.</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 {% endblock %}
