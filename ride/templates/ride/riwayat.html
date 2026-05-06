@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Riwayat Perjalanan - CyberJek{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 900px; margin: 0 auto;">
+    <div class="welcome-header">
+        <h2>📜 Riwayat Perjalanan Saya</h2>
+        <p style="color: var(--text-muted);">Daftar pesanan yang sudah Anda lakukan</p>
+    </div>
+
+    <!-- Form pencarian (method GET, tidak perlu CSRF token) -->
+    <form method="get" action="" style="margin-bottom: 2rem;">
+        <div style="display: flex; gap: 0.5rem;">
+            <input type="text" name="q" placeholder="Cari berdasarkan titik jemput atau tujuan" 
+                   value="{{ query|default:'' }}" 
+                   style="flex: 1; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px;">
+            <button type="submit" class="btn-primary" style="width: auto; padding: 0.75rem 1.5rem;">🔍 Cari</button>
+        </div>
+    </form>
+
+    {% if pesanan_list %}
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for pesanan in pesanan_list %}
+                <div style="background: var(--white); border-radius: 12px; padding: 1.25rem; border: 1px solid var(--border-color);">
+                    <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 0.5rem;">
+                        <div>
+                            <strong style="color: var(--primary);">Pesanan #{{ pesanan.id }}</strong>
+                            <span class="status-{{ pesanan.status|default:'default' }}" 
+                            style="margin-left: 1rem; font-size: 0.875rem; padding: 0.25rem 0.75rem; border-radius: 20px;">
+                            {{ pesanan.get_status_display }}
+                        </span>
+                        </div>
+                        <div style="font-size: 0.875rem; color: var(--text-muted);">
+                            {{ pesanan.waktu_pesan|date:"d M Y, H:i" }}
+                        </div>
+                    </div>
+                    <hr style="margin: 0.75rem 0; border-color: var(--border-color);">
+                    <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+                        <div>📍 <strong>Jemput:</strong> {{ pesanan.titik_jemput }}</div>
+                        <div>🎯 <strong>Tujuan:</strong> {{ pesanan.titik_tujuan }}</div>
+                        <div>🚗 <strong>Layanan:</strong> {{ pesanan.layanan.nama_layanan }}</div>
+                    </div>
+                    
+                    <!-- Tampilkan ulasan jika ada -->
+                    {% if pesanan.ulasan %}
+                        <hr style="margin: 0.75rem 0; border-color: var(--border-color);">
+                        <div>
+                            <strong>⭐ Ulasan:</strong> 
+                            {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= pesanan.ulasan.rating %}⭐{% else %}☆{% endif %}
+                            {% endfor %}
+                            <br>
+                            <em style="color: var(--text-muted);">"{{ pesanan.ulasan.komentar|escape }}"</em>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="background: var(--white); border-radius: 12px; padding: 2rem; text-align: center; color: var(--text-muted);">
+            {% if query %}
+                Tidak ada pesanan yang cocok dengan kata kunci "{{ query }}".
+            {% else %}
+                Belum ada riwayat perjalanan. Yuk, pesan ojek pertama Anda!
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
