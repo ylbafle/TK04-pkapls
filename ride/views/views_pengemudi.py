@@ -6,6 +6,7 @@ from ..models import Pesanan
 from ..serializers import DriverUpdateSerializer
 from rest_framework.renderers import TemplateHTMLRenderer, JSONRenderer
 from django.shortcuts import redirect
+from ride.models import Rating
 
 class IsDriver(permissions.BasePermission):
     def has_permission(self, request, view):
@@ -71,3 +72,17 @@ class UpdateStatusPesananView(APIView):
         pesanan.save()
         
         return redirect('pengemudi-pesanan')
+
+class DriverRatingView(APIView):
+    permission_classes = [IsDriver]
+    renderer_classes = [TemplateHTMLRenderer]
+    template_name = 'ride/rating_pengemudi.html'
+
+    def get(self, request):
+        ratings = Rating.objects.filter(
+            pesanan__pengemudi=request.user
+        ).select_related('pesanan').order_by('-pesanan__waktu_pesan')
+
+        return Response({
+            'ratings': ratings
+        })

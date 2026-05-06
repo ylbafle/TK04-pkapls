@@ -75,16 +75,14 @@
                 <p>Detail orderan yang diselesaikan</p>
             </a>
 
-            <a href="#" class="dash-card">
-                <!-- icon dollar -->
+            <a href="{% url 'pengemudi-rating' %}" class="dash-card">
+                <!-- icon star (biar lebih nyambung sama rating) -->
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="1" x2="12" y2="23"></line>
-                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    <polygon points="12 2 15 9 22 9 17 14 19 21 12 17 5 21 7 14 2 9 9 9"></polygon>
                 </svg>
-                <h3>Pendapatan</h3>
-                <p>Cek total penghasilanmu</p>
+                <h3>Rating Saya</h3>
+                <p>Lihat penilaian dari penumpang</p>
             </a>
-        </div>
 
     <!-- ================= DASHBOARD ADMIN (PENYEDIA LAYANAN) ================= -->
     {% elif user.role == 'penyedia_layanan' %}
