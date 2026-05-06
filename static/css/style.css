@@ -161,6 +161,26 @@ body {
     stroke: var(--primary); 
 }
 
+.status-selesai { 
+    background: #dcfce7; 
+    color: #166534; 
+}
+
+.status-menunggu { 
+    background: #fff3e3; 
+    color: #b45309; 
+}
+
+.status-diambil { 
+    background: #e0f2fe; 
+    color: #0369a1; 
+}
+
+.status-batal, .status-default { 
+    background: #fee2e2; 
+    color: #991b1b; 
+}
+
 /* ================= DASHBOARD LAYOUT ================= */
 
 .dashboard-container {
