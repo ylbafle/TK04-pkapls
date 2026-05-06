@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Antrean Orderan - CyberJek{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="welcome-header">
+        <h2>Antrean Orderan Tersedia</h2>
+        <p>Ambil orderan terdekat untuk mulai menghasilkan.</p>
+    </div>
+
+    <div class="card-grid">
+        {% for p in pesanan %}
+        <div class="dash-card" style="align-items: flex-start; text-align: left;">
+            <div style="display: flex; justify-content: space-between; width: 100%;">
+                <h3 style="color: var(--primary);">Order #{{ p.id }}</h3>
+                <small style="background: var(--primary-light); padding: 2px 6px; border-radius: 4px;">
+                    {{ p.waktu_pesan|timesince }}
+                </small>
+            </div>
+            <hr style="width: 100%; margin: 10px 0; border: 0; border-top: 1px solid var(--border-color);">
+            <p><strong>Penumpang:</strong> {{ p.penumpang }}</p>
+            <p><strong>Jemput:</strong> {{ p.titik_jemput }}</p>
+            <p><strong>Tujuan:</strong> {{ p.titik_tujuan }}</p>
+            
+            <form method="POST" action="{% url 'd-update' p.id %}" style="width: 100%; margin-top: 1rem;">
+                {% csrf_token %}
+                <input type="hidden" name="_method" value="PATCH">
+                <input type="hidden" name="status" value="diambil">
+                <button type="submit" class="btn-primary" style="background-color: #10b981;">
+                    Terima Orderan
+                </button>
+            </form>
+        </div>
+        {% empty %}
+        <div class="text-center" style="grid-column: 1/-1; padding: 4rem 1rem;">
+            <p style="color: var(--text-muted); font-size: 1.1rem;">Belum ada pesanan masuk saat ini. Silakan refresh halaman secara berkala.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
