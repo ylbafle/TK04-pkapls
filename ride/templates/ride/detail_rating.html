@@ -5,162 +5,306 @@
 
 {% block extra_css %}
 <style>
-    .rating-detail-container {
+    /* ── Wrapper ── */
+    .rating-page-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+        background-color: var(--bg-color);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .rating-card {
         width: 100%;
-        max-width: 560px;
-        background-color: var(--white);
+        max-width: 520px;
+        background: var(--white);
         border-radius: 16px;
         box-shadow: 0 4px 24px rgba(0,0,0,0.07);
         overflow: hidden;
+        animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    .rating-detail-header {
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Header — pakai --primary orange biar konsisten ── */
+    .card-header {
         background-color: var(--primary);
-        padding: 2rem 2.5rem 1.5rem;
-        color: var(--white);
+        padding: 2rem 2rem 1.75rem;
+        position: relative;
+        overflow: hidden;
     }
 
-    .rating-detail-header h2 {
-        font-size: 1.5rem;
+    .card-header::before {
+        content: '';
+        position: absolute;
+        top: -40px; right: -40px;
+        width: 140px; height: 140px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+
+    .card-header::after {
+        content: '';
+        position: absolute;
+        bottom: -20px; left: 20px;
+        width: 80px; height: 80px;
+        background: rgba(255,255,255,0.07);
+        border-radius: 50%;
+    }
+
+    .header-label {
+        font-size: 0.7rem;
         font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.75);
+        margin-bottom: 0.4rem;
     }
 
-    .rating-detail-body {
-        padding: 2rem 2.5rem;
+    .header-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--white);
+        line-height: 1.2;
     }
 
-    .pesanan-info {
-        background-color: var(--primary-light);
+    /* ── Body ── */
+    .card-body {
+        padding: 1.75rem 2rem 2rem;
+    }
+
+    /* ── Route card ── */
+    .route-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        background: var(--primary-light);
+        border: 1px solid rgba(255,166,33,0.2);
         border-left: 4px solid var(--primary);
-        border-radius: 0 8px 8px 0;
+        border-radius: 10px;
         padding: 1rem 1.25rem;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.75rem;
+    }
+
+    .route-icon {
+        flex-shrink: 0;
+        width: 38px; height: 38px;
+        background-color: var(--primary);
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1rem;
+    }
+
+    .route-info { flex: 1; min-width: 0; }
+
+    .route-text {
         font-size: 0.875rem;
-    }
-
-    .pesanan-info .route {
-        font-weight: 600;
+        font-weight: 700;
         color: var(--text-main);
-        margin-bottom: 0.25rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
-    .pesanan-info .meta {
+    .route-arrow { color: var(--primary); margin: 0 0.3em; }
+
+    .route-meta {
+        font-size: 0.75rem;
         color: var(--text-muted);
-        font-size: 0.8rem;
-    }
-
-    /* Bintang besar yang ditampilkan */
-    .stars-display {
-        text-align: center;
-        padding: 1.5rem 0;
-    }
-
-    .stars-big {
-        font-size: 2.5rem;
-        letter-spacing: 4px;
-        display: block;
-        margin-bottom: 0.5rem;
-    }
-
-    .stars-label {
-        font-size: 0.9rem;
-        color: var(--text-muted);
+        margin-top: 0.25rem;
         font-weight: 500;
     }
 
-    .komentar-display {
+    /* ── Divider ── */
+    .divider {
+        height: 1px;
+        background: var(--border-color);
+        margin: 1.5rem 0;
+    }
+
+    /* ── Stars ── */
+    .stars-section {
+        text-align: center;
+        padding: 0.5rem 0 1rem;
+    }
+
+    .stars-row {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 0.75rem;
+    }
+
+    .star {
+        font-size: 2.25rem;
+        line-height: 1;
+        display: inline-block;
+        animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    .star:nth-child(1) { animation-delay: 0.05s; }
+    .star:nth-child(2) { animation-delay: 0.10s; }
+    .star:nth-child(3) { animation-delay: 0.15s; }
+    .star:nth-child(4) { animation-delay: 0.20s; }
+    .star:nth-child(5) { animation-delay: 0.25s; }
+
+    @keyframes popIn {
+        from { opacity: 0; transform: scale(0.4); }
+        to   { opacity: 1; transform: scale(1); }
+    }
+
+    .star.filled { filter: drop-shadow(0 2px 4px rgba(255,166,33,0.4)); }
+    .star.empty  { opacity: 0.2; }
+
+    .stars-score {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .stars-score strong {
+        color: var(--text-main);
+        font-size: 1rem;
+    }
+
+    /* ── Komentar ── */
+    .komentar-box {
         background: var(--bg-color);
+        border: 1px solid var(--border-color);
         border-radius: 10px;
         padding: 1rem 1.25rem;
-        margin-top: 1rem;
+        margin-top: 1.25rem;
+    }
+
+    .komentar-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .komentar-text {
         font-size: 0.9rem;
         color: var(--text-main);
         line-height: 1.7;
-        border-left: 3px solid var(--primary);
     }
 
-    .komentar-display .komentar-header {
-        font-size: 0.8rem;
-        font-weight: 600;
+    /* ── Timestamp ── */
+    .timestamp {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        font-size: 0.75rem;
         color: var(--text-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        margin-bottom: 0.5rem;
+        font-weight: 500;
+        margin-top: 1.5rem;
     }
 
-    .waktu-rating {
-        font-size: 0.8rem;
-        color: var(--text-muted);
-        text-align: center;
-        margin-top: 1rem;
-    }
-
+    /* ── Tombol kembali — pakai warna primary orange ── */
     .btn-back {
-        display: block;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
         width: 100%;
         margin-top: 1.5rem;
-        padding: 0.75rem;
-        text-align: center;
+        padding: 0.875rem;
         background-color: var(--primary);
         color: var(--white);
-        border-radius: 8px;
+        border-radius: 10px;
         font-weight: 700;
-        text-decoration: none;
         font-size: 0.9rem;
-        transition: background-color 0.2s ease;
+        text-decoration: none;
+        transition: background-color 0.2s ease, transform 0.15s ease;
+        font-family: 'Inter', sans-serif;
     }
 
     .btn-back:hover {
         background-color: var(--primary-hover);
+        transform: translateY(-1px);
+        color: var(--white);
+        text-decoration: none;
     }
+
+    .btn-back:active { transform: translateY(0); }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="main-content">
-    <div class="rating-detail-container">
+<div class="rating-page-wrapper">
+    <div class="rating-card">
 
-        <div class="rating-detail-header">
-            <h2>Detail Rating</h2>
+        <div class="card-header">
+            <div class="header-label">Ulasan Perjalanan</div>
+            <div class="header-title">⭐ Detail Rating</div>
         </div>
 
-        <div class="rating-detail-body">
+        <div class="card-body">
 
-            <!-- Info pesanan — {{ }} auto-escape → aman XSS -->
-            <div class="pesanan-info">
-                <div class="route">{{ pesanan.titik_jemput }} → {{ pesanan.titik_tujuan }}</div>
-                <div class="meta">
-                    Pesanan #{{ pesanan.id }} &nbsp;·&nbsp; {{ pesanan.waktu_pesan|date:"d M Y, H:i" }}
+            <!-- Info Pesanan -->
+            <div class="route-card">
+                <div class="route-icon">🛵</div>
+                <div class="route-info">
+                    <div class="route-text">
+                        {{ pesanan.titik_jemput }}<span class="route-arrow">→</span>{{ pesanan.titik_tujuan }}
+                    </div>
+                    <div class="route-meta">
+                        Pesanan #{{ pesanan.id }} &nbsp;·&nbsp; {{ pesanan.waktu_pesan|date:"d M Y, H:i" }}
+                    </div>
                 </div>
             </div>
 
-            <!-- Tampilan bintang -->
-            <div class="stars-display">
-                <span class="stars-big">
+            <div class="divider"></div>
+
+            <!-- Bintang -->
+            <div class="stars-section">
+                <div class="stars-row">
                     {% for i in "12345" %}
-                        {% if forloop.counter <= rating.bintang %}⭐{% else %}☆{% endif %}
+                        {% if forloop.counter <= rating.bintang %}
+                            <span class="star filled">⭐</span>
+                        {% else %}
+                            <span class="star empty">⭐</span>
+                        {% endif %}
                     {% endfor %}
-                </span>
-                <span class="stars-label">
-                    {{ rating.bintang }} dari 5 bintang
-                </span>
+                </div>
+                <div class="stars-score">
+                    <strong>{{ rating.bintang }}</strong> dari 5 bintang
+                </div>
             </div>
 
-            <!-- Komentar — {{ }} auto-escape → aman dari XSS/Code Injection -->
+            <!-- Komentar (opsional) -->
             {% if rating.komentar %}
-            <div class="komentar-display">
-                <div class="komentar-header">Komentar</div>
-                {{ rating.komentar }}
+            <div class="komentar-box">
+                <div class="komentar-label">
+                    <span>💬</span> Komentar
+                </div>
+                <div class="komentar-text">{{ rating.komentar }}</div>
             </div>
             {% endif %}
 
-            <div class="waktu-rating">
+            <!-- Waktu kirim rating -->
+            <div class="timestamp">
+                <span>🕐</span>
                 Dikirim pada {{ rating.waktu_rating|date:"d M Y, H:i" }}
             </div>
 
-            <a href="{% url 'riwayat_pesanan' %}" class="btn-back">← Kembali ke Riwayat</a>
-        </div>
+            <!-- Kembali ke riwayat -->
+            <a href="{% url 'riwayat' %}" class="btn-back">
+                ← Kembali ke Riwayat
+            </a>
 
+        </div>
     </div>
 </div>
 {% endblock %}

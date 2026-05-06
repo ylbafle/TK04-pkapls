@@ -24,6 +24,8 @@ class Pesanan(models.Model):
     pengemudi = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='pesanan_pengemudi')
     layanan = models.ForeignKey(Layanan, on_delete=models.CASCADE)
 
+    # TC-CI-04g: Karakter berbahaya seperti <script> akan disimpan sebagai string literal
+    # Saat dirender di template Django menggunakan {{ }}, karakter akan otomatis di-escape (hal ini sebagai XSS Protection)
     titik_jemput = models.CharField(max_length=255)
     titik_tujuan = models.CharField(max_length=255)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='menunggu')
