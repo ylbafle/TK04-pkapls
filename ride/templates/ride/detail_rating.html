@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Detail Rating — RideApp{% endblock %}
+
+{% block extra_css %}
+<style>
+    .rating-detail-container {
+        width: 100%;
+        max-width: 560px;
+        background-color: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+        overflow: hidden;
+    }
+
+    .rating-detail-header {
+        background-color: var(--primary);
+        padding: 2rem 2.5rem 1.5rem;
+        color: var(--white);
+    }
+
+    .rating-detail-header h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .rating-detail-body {
+        padding: 2rem 2.5rem;
+    }
+
+    .pesanan-info {
+        background-color: var(--primary-light);
+        border-left: 4px solid var(--primary);
+        border-radius: 0 8px 8px 0;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.875rem;
+    }
+
+    .pesanan-info .route {
+        font-weight: 600;
+        color: var(--text-main);
+        margin-bottom: 0.25rem;
+    }
+
+    .pesanan-info .meta {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+    }
+
+    /* Bintang besar yang ditampilkan */
+    .stars-display {
+        text-align: center;
+        padding: 1.5rem 0;
+    }
+
+    .stars-big {
+        font-size: 2.5rem;
+        letter-spacing: 4px;
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+
+    .stars-label {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    .komentar-display {
+        background: var(--bg-color);
+        border-radius: 10px;
+        padding: 1rem 1.25rem;
+        margin-top: 1rem;
+        font-size: 0.9rem;
+        color: var(--text-main);
+        line-height: 1.7;
+        border-left: 3px solid var(--primary);
+    }
+
+    .komentar-display .komentar-header {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+
+    .waktu-rating {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        text-align: center;
+        margin-top: 1rem;
+    }
+
+    .btn-back {
+        display: block;
+        width: 100%;
+        margin-top: 1.5rem;
+        padding: 0.75rem;
+        text-align: center;
+        background-color: var(--primary);
+        color: var(--white);
+        border-radius: 8px;
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: background-color 0.2s ease;
+    }
+
+    .btn-back:hover {
+        background-color: var(--primary-hover);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="rating-detail-container">
+
+        <div class="rating-detail-header">
+            <h2>Detail Rating</h2>
+        </div>
+
+        <div class="rating-detail-body">
+
+            <!-- Info pesanan — {{ }} auto-escape → aman XSS -->
+            <div class="pesanan-info">
+                <div class="route">{{ pesanan.titik_jemput }} → {{ pesanan.titik_tujuan }}</div>
+                <div class="meta">
+                    Pesanan #{{ pesanan.id }} &nbsp;·&nbsp; {{ pesanan.waktu_pesan|date:"d M Y, H:i" }}
+                </div>
+            </div>
+
+            <!-- Tampilan bintang -->
+            <div class="stars-display">
+                <span class="stars-big">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= rating.bintang %}⭐{% else %}☆{% endif %}
+                    {% endfor %}
+                </span>
+                <span class="stars-label">
+                    {{ rating.bintang }} dari 5 bintang
+                </span>
+            </div>
+
+            <!-- Komentar — {{ }} auto-escape → aman dari XSS/Code Injection -->
+            {% if rating.komentar %}
+            <div class="komentar-display">
+                <div class="komentar-header">Komentar</div>
+                {{ rating.komentar }}
+            </div>
+            {% endif %}
+
+            <div class="waktu-rating">
+                Dikirim pada {{ rating.waktu_rating|date:"d M Y, H:i" }}
+            </div>
+
+            <a href="{% url 'riwayat_pesanan' %}" class="btn-back">← Kembali ke Riwayat</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

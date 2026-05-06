@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Beri Rating — RideApp{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Container utama ── */
+    .rating-container {
+        width: 100%;
+        max-width: 560px;
+        background-color: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+        overflow: hidden;
+    }
+
+    /* ── Header oranye ── */
+    .rating-header {
+        background-color: var(--primary);
+        padding: 2rem 2.5rem 1.5rem;
+        color: var(--white);
+    }
+
+    .rating-header h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+
+    .rating-header p {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+
+    /* ── Info ringkasan pesanan ── */
+    .pesanan-summary {
+        background-color: var(--primary-light);
+        border-left: 4px solid var(--primary);
+        border-radius: 0 8px 8px 0;
+        padding: 1rem 1.25rem;
+        margin: 1.5rem 2.5rem 0;
+        font-size: 0.875rem;
+    }
+
+    .pesanan-summary .route {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        color: var(--text-main);
+        margin-bottom: 0.25rem;
+    }
+
+    .pesanan-summary .route svg {
+        width: 16px;
+        height: 16px;
+        stroke: var(--primary);
+        flex-shrink: 0;
+    }
+
+    .pesanan-summary .meta {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+    }
+
+    /* ── Form body ── */
+    .rating-body {
+        padding: 1.5rem 2.5rem 2rem;
+    }
+
+    /* ── Star rating radio buttons ── */
+    .bintang-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        color: var(--text-main);
+    }
+
+    .star-options {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .star-option {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        background-color: var(--white);
+    }
+
+    .star-option:hover {
+        border-color: var(--primary);
+        background-color: var(--primary-light);
+    }
+
+    /* Sembunyikan radio default, styling ulang */
+    .star-option input[type="radio"] {
+        display: none;
+    }
+
+    /* Saat radio dipilih, highlight card-nya */
+    .star-option input[type="radio"]:checked + .star-option-label {
+        color: var(--primary);
+        font-weight: 700;
+    }
+
+    .star-option:has(input[type="radio"]:checked) {
+        border-color: var(--primary);
+        background-color: var(--primary-light);
+        box-shadow: 0 0 0 3px rgba(255, 166, 33, 0.15);
+    }
+
+    .star-option-label {
+        font-size: 0.9rem;
+        color: var(--text-main);
+        pointer-events: none;
+    }
+
+    /* ── Komentar textarea ── */
+    .komentar-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--text-main);
+    }
+
+    .komentar-input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.9rem;
+        color: var(--text-main);
+        resize: vertical;
+        transition: all 0.2s ease;
+        margin-bottom: 0.25rem;
+    }
+
+    .komentar-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .char-hint {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        text-align: right;
+        margin-bottom: 1.5rem;
+    }
+
+    /* ── Error message dari Django form ── */
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0.25rem 0 0.75rem;
+    }
+
+    .errorlist li {
+        font-size: 0.8rem;
+        color: #991b1b;
+        padding: 0.4rem 0.6rem;
+        background: #fee2e2;
+        border-radius: 6px;
+    }
+
+    /* ── Tombol aksi ── */
+    .action-row {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .btn-cancel {
+        flex: 1;
+        padding: 0.75rem;
+        border-radius: 8px;
+        border: 2px solid var(--border-color);
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: 'Inter', sans-serif;
+        transition: all 0.2s ease;
+        text-align: center;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-cancel:hover {
+        border-color: var(--text-main);
+        color: var(--text-main);
+    }
+
+    .btn-submit {
+        flex: 2;
+        padding: 0.75rem;
+        border-radius: 8px;
+        border: none;
+        background-color: var(--primary);
+        color: var(--white);
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: 'Inter', sans-serif;
+        transition: background-color 0.2s ease;
+    }
+
+    .btn-submit:hover {
+        background-color: var(--primary-hover);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="rating-container">
+
+        <!-- Header -->
+        <div class="rating-header">
+            <h2>Beri Rating Perjalanan</h2>
+            <p>Bantu pengemudi dengan feedback-mu yang jujur</p>
+        </div>
+
+        <!-- Ringkasan pesanan yang akan dirating -->
+        <div class="pesanan-summary">
+            <div class="route">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/>
+                </svg>
+                <!-- {{ }} melakukan HTML escaping otomatis → aman dari XSS -->
+                {{ pesanan.titik_jemput }} → {{ pesanan.titik_tujuan }}
+            </div>
+            <div class="meta">
+                Pesanan #{{ pesanan.id }} &nbsp;·&nbsp; {{ pesanan.waktu_pesan|date:"d M Y, H:i" }}
+            </div>
+        </div>
+
+        <!-- Form rating — WAJIB ada {% csrf_token %} untuk proteksi CSRF -->
+        <form method="POST" class="rating-body">
+            {% csrf_token %}
+
+            <!-- Field bintang — render manual biar tampilannya custom & bagus -->
+            <label class="bintang-label">Nilai Rating *</label>
+            <div class="star-options">
+                {% for value, display in form.bintang.field.choices %}
+                <label class="star-option">
+                    <input
+                        type="radio"
+                        name="bintang"
+                        value="{{ value }}"
+                        {% if form.bintang.value == value|stringformat:"s" %}checked{% endif %}
+                    >
+                    <span class="star-option-label">{{ display }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            {% if form.bintang.errors %}
+                <ul class="errorlist">
+                    {% for error in form.bintang.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <!-- Field komentar -->
+            <label class="komentar-label" for="{{ form.komentar.id_for_label }}">
+                Komentar <span style="font-weight:400; color:var(--text-muted)">(opsional)</span>
+            </label>
+            <!-- {{ }} otomatis escape → aman dari XSS/Code Injection -->
+            <textarea
+                name="komentar"
+                id="{{ form.komentar.id_for_label }}"
+                class="komentar-input"
+                rows="4"
+                maxlength="500"
+                placeholder="Ceritakan pengalamanmu..."
+            >{{ form.komentar.value|default:'' }}</textarea>
+            <div class="char-hint">Maks. 500 karakter</div>
+
+            {% if form.komentar.errors %}
+                <ul class="errorlist">
+                    {% for error in form.komentar.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <!-- Tombol aksi -->
+            <div class="action-row">
+                <a href="{% url 'riwayat_pesanan' %}" class="btn-cancel">Batal</a>
+                <button type="submit" class="btn-submit">Kirim Rating ✓</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}
