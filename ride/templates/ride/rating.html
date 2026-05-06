@@ -242,7 +242,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/>
                 </svg>
-                <!-- {{ }} melakukan HTML escaping otomatis → aman dari XSS -->
+                <!-- melakukan HTML escaping otomatis → aman dari XSS -->
                 {{ pesanan.titik_jemput }} → {{ pesanan.titik_tujuan }}
             </div>
             <div class="meta">
@@ -281,7 +281,7 @@
             <label class="komentar-label" for="{{ form.komentar.id_for_label }}">
                 Komentar <span style="font-weight:400; color:var(--text-muted)">(opsional)</span>
             </label>
-            <!-- {{ }} otomatis escape → aman dari XSS/Code Injection -->
+            <!-- otomatis escape → aman dari XSS/Code Injection -->
             <textarea
                 name="komentar"
                 id="{{ form.komentar.id_for_label }}"
@@ -302,7 +302,7 @@
 
             <!-- Tombol aksi -->
             <div class="action-row">
-                <a href="{% url 'riwayat_pesanan' %}" class="btn-cancel">Batal</a>
+                <a href="{% url 'riwayat' %}" class="btn-cancel">Batal</a>
                 <button type="submit" class="btn-submit">Kirim Rating ✓</button>
             </div>
         </form>

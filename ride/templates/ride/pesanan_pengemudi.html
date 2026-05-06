@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Antrean Orderan - CyberJek{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="welcome-header">
+        <h2>Antrean Orderan Tersedia</h2>
+        <p>Pilih orderan terbaik untuk Anda ambil.</p>
+    </div>
+
+    <div class="card-grid">
+        {% for p in pesanan %}
+    <div class="dash-card">
+        <h3 style="color: var(--primary);">Order #{{ p.id }}</h3>
+        
+        <p><strong>Status:</strong> 
+            {% if p.status == 'menunggu' %}
+                <span style="color: #d97706; font-weight: bold;">Menunggu Driver</span>
+            {% elif p.status == 'diambil' %}
+                <span style="color: #2563eb; font-weight: bold;">Sedang Kamu Jalankan</span>
+            {% endif %}
+        </p>
+
+        <hr style="width: 100%; margin: 10px 0; border-top: 1px solid var(--border-color);">
+
+        <form method="POST" action="{% url 'pengemudi-update' p.id %}" style="width: 100%;">
+            {% csrf_token %}
+            
+            {% if p.status == 'menunggu' %}
+                <input type="hidden" name="status" value="diambil">
+                <button type="submit" class="btn-primary" style="background-color: #10b981; width: 100%;">
+                    Ambil Orderan
+                </button>
+
+            {% elif p.status == 'diambil' %}
+                <input type="hidden" name="status" value="selesai">
+                <button type="submit" class="btn-primary" style="background-color: #ef4444; width: 100%;">
+                    Selesai
+                </button>
+            {% endif %}
+        </form>
+    </div>
+{% endfor %}
+    </div>
+</div>
+{% endblock %}
