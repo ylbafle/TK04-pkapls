@@ -4,22 +4,18 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
 from rest_framework.renderers import TemplateHTMLRenderer, JSONRenderer
-
-# ✅ FIX: Import hanya dari satu tempat — tidak dobel
 from ride.forms import RatingForm
 from ride.models import Pesanan, Rating
 from ride.serializers import PesananSerializer
-
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 
-
+# TC-BA-04: Memastikan akses hanya oleh penumpang
 class IsPenumpang(permissions.BasePermission):
     def has_permission(self, request, view):
         if not request.user.is_authenticated:
             return False
         return request.user.role == 'penumpang'
-
 
 class PesananListCreateView(APIView):
     permission_classes = [IsPenumpang]
@@ -34,6 +30,8 @@ class PesananListCreateView(APIView):
         ]
 
     def get(self, request):
+        # TC-SQLi-04g: Mencegah kebocoran data riwayat user lain (SQL Injection & Authorization)
+        # Menggunakan Django ORM filter() untuk otomatis mencegah SQLi dan mengunci data milik user yang login
         pesanan = Pesanan.objects.filter(penumpang=request.user).order_by('-waktu_pesan')
         serializer = PesananSerializer(pesanan, many=True)
         return Response({
@@ -42,6 +40,8 @@ class PesananListCreateView(APIView):
         })
 
     def post(self, request):
+        # TC-CSRF-04g: Endpoint dilindungi oleh Middleware CSRF Django
+        # Request POST tanpa token CSRF yang valid dari form pemesanan akan ditolak (akan menampilkan 403 Forbidden)
         serializer = PesananSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save(penumpang=request.user)

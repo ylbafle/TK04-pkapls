@@ -8,6 +8,7 @@ from rest_framework.renderers import TemplateHTMLRenderer, JSONRenderer
 from django.shortcuts import redirect
 from ride.models import Rating
 
+# TC-BA-04: Memastikan akses hanya oleh pengemudi
 class IsDriver(permissions.BasePermission):
     def has_permission(self, request, view):
         if not request.user.is_authenticated:
@@ -15,6 +16,7 @@ class IsDriver(permissions.BasePermission):
         
         return request.user.role == 'pengemudi'
     
+# TC-CSRF-02 & TC-CSRF-03: 
 class AntreanPesananView(APIView):
     permission_classes = [IsDriver]
     renderer_classes = [TemplateHTMLRenderer, JSONRenderer]
@@ -47,25 +49,24 @@ class UpdateStatusPesananView(APIView):
                 serializer.save(pengemudi=request.user)
             else:
                 serializer.save()
-            
-            # Setelah berhasil update, redirect kembali ke antrean
             return redirect('pengemudi-pesanan')
         
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    # Tambahkan method POST untuk handle form HTML (karena HTML Form tidak support PATCH secara native)
+    # Method POST untuk handle form HTML (karena HTML Form tidak support PATCH secara native)
     def post(self, request, pk):
         pesanan = get_object_or_404(Pesanan, pk=pk)
         new_status = request.data.get('status')
 
-        # Proteksi: Pastikan hanya pengemudi yang mengambil yang bisa nyelesain
+        # Mencegah Insecure Direct Object Reference dengan
+        # memastikan hanya pengemudi yang mengambil yang bisa menyelesaikan order
         if pesanan.status == 'diambil' and pesanan.pengemudi != request.user:
             return Response({"error": "Ini bukan pesananmu!"}, status=status.HTTP_403_FORBIDDEN)
 
         # Update status
         pesanan.status = new_status
         
-        # Kalau statusnya diambil, catat siapa pengemudinya
+        # Kalau statusnya diambil, catat pengemudinya
         if new_status == 'diambil':
             pesanan.pengemudi = request.user
             
