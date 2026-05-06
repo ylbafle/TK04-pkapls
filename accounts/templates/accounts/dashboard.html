@@ -87,9 +87,9 @@
         </div>
 
     <!-- ================= DASHBOARD ADMIN (PENYEDIA LAYANAN) ================= -->
-    {% elif user.role == 'penyedia_layanan' %}
+    {% elif user.role == 'penyedia' %}
         <div class="card-grid">
-            <a href="/admin/" class="dash-card">
+            <a href="{% url 'penyedia-dashboard' %}" class="dash-card">
                 <!-- icon database -->
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>

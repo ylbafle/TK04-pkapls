@@ -6,7 +6,6 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('ride', '0002_alter_layanan_id_alter_pesanan_id_alter_ulasan_id'),
         ('ride', '0002_alter_layanan_id_alter_pesanan_id_rating_and_more'),
     ]
 

@@ -2,8 +2,15 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login, authenticate, logout
 from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
-from .forms import CustomUserCreationForm
 from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404
+from django.http import HttpResponseForbidden
+from django.db.models import Q
+from functools import wraps
+
+from .forms import CustomUserCreationForm, CustomUserUpdateForm
+from .models import CustomUser
+from ride.models import Pesanan, Rating
 
 def register_view(request):
     if request.user.is_authenticated:
@@ -48,6 +55,105 @@ def login_view(request):
 def dashboard_view(request):
     # kita lempar data user ke html biar bisa dicek rolenya
     return render(request, 'accounts/dashboard.html', {'user': request.user})
+def penyedia_required(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect('login')
+        if request.user.role != 'penyedia':
+            return HttpResponseForbidden('Akses terbatas untuk Penyedia Layanan.')
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
+
+@penyedia_required
+def penyedia_dashboard(request):
+    total_penumpang = CustomUser.objects.filter(role='penumpang').count()
+    total_pengemudi = CustomUser.objects.filter(role='pengemudi').count()
+    active_drivers = CustomUser.objects.filter(role='pengemudi', is_active=True).count()
+    total_pesanan = Pesanan.objects.count()
+    total_rating = Rating.objects.count()
+
+    context = {
+        'total_penumpang': total_penumpang,
+        'total_pengemudi': total_pengemudi,
+        'active_drivers': active_drivers,
+        'total_pesanan': total_pesanan,
+        'total_rating': total_rating,
+    }
+    return render(request, 'accounts/penyedia_dashboard.html', context)
+
+
+@penyedia_required
+def penyedia_users(request):
+    query = request.GET.get('q', '')
+    users = CustomUser.objects.filter(role__in=['penumpang', 'pengemudi']).order_by('role', 'username')
+    if query:
+        users = users.filter(
+            Q(username__icontains=query) |
+            Q(nomor_telepon__icontains=query)
+        )
+
+    return render(request, 'accounts/penyedia_users.html', {
+        'users': users,
+        'query': query,
+    })
+
+
+@penyedia_required
+def penyedia_edit_user(request, user_id):
+    user_obj = get_object_or_404(CustomUser, id=user_id, role__in=['penumpang', 'pengemudi'])
+
+    if request.method == 'POST':
+        form = CustomUserUpdateForm(request.POST, instance=user_obj)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Data pengguna berhasil diperbarui.')
+            return redirect('penyedia-users')
+    else:
+        form = CustomUserUpdateForm(instance=user_obj)
+
+    return render(request, 'accounts/penyedia_user_edit.html', {
+        'form': form,
+        'user_obj': user_obj,
+    })
+
+
+@penyedia_required
+def penyedia_orders(request):
+    query = request.GET.get('q', '')
+    pesanan_list = Pesanan.objects.select_related('penumpang', 'pengemudi').order_by('-waktu_pesan')
+
+    if query:
+        pesanan_list = pesanan_list.filter(
+            Q(titik_jemput__icontains=query) |
+            Q(titik_tujuan__icontains=query) |
+            Q(status__icontains=query) |
+            Q(penumpang__username__icontains=query)
+        )
+
+    return render(request, 'accounts/penyedia_orders.html', {
+        'pesanan_list': pesanan_list,
+        'query': query,
+    })
+
+
+@penyedia_required
+def penyedia_ratings(request):
+    query = request.GET.get('q', '')
+    ratings = Rating.objects.select_related('pesanan', 'penumpang').order_by('-waktu_rating')
+
+    if query:
+        ratings = ratings.filter(
+            Q(komentar__icontains=query) |
+            Q(pesanan__titik_jemput__icontains=query) |
+            Q(penumpang__username__icontains=query)
+        )
+
+    return render(request, 'accounts/penyedia_ratings.html', {
+        'ratings': ratings,
+        'query': query,
+    })
 
 def logout_view(request):
     # security 2 (broken auth): hancurin session tokennya aupaya beneran expired abis dia logout

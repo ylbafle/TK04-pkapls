@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Manajemen Pengguna{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="welcome-header">
+        <h2>Manajemen Pengguna</h2>
+        <p style="color: var(--text-muted);">Cari dan edit akun Penumpang serta Pengemudi.</p>
+    </div>
+
+    <form method="get" class="search-form">
+        <input type="text" name="q" value="{{ query }}" placeholder="Cari username atau nomor telepon" />
+        <button type="submit">Cari</button>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Telepon</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.get_role_display }}</td>
+                        <td>{{ user.nomor_telepon|default:'-' }}</td>
+                        <td>{% if user.role == 'pengemudi' %}{{ user.is_active|yesno:'Aktif,Tidak aktif' }}{% else %}-{% endif %}</td>
+                        <td><a href="{% url 'penyedia-edit-user' user.id %}">Edit</a></td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">Tidak ada pengguna yang cocok.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

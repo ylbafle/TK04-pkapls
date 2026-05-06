@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Daftar Rating{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="welcome-header">
+        <h2>Daftar Rating</h2>
+        <p style="color: var(--text-muted);">Lihat rating yang diberikan penumpang kepada pengemudi.</p>
+    </div>
+
+    <form method="get" class="search-form">
+        <input type="text" name="q" value="{{ query }}" placeholder="Cari komentar, penumpang, atau lokasi jemput" />
+        <button type="submit">Cari</button>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Pesanan</th>
+                    <th>Penumpang</th>
+                    <th>Rating</th>
+                    <th>Komentar</th>
+                    <th>Waktu</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rating in ratings %}
+                    <tr>
+                        <td>{{ rating.id }}</td>
+                        <td>#{{ rating.pesanan.id }}</td>
+                        <td>{{ rating.penumpang.username }}</td>
+                        <td>{{ rating.bintang }} ★</td>
+                        <td>{{ rating.komentar|default:'-' }}</td>
+                        <td>{{ rating.waktu_rating }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6">Belum ada rating.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

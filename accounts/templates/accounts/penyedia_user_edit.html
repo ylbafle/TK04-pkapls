@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Pengguna{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="welcome-header">
+        <h2>Edit Pengguna</h2>
+        <p style="color: var(--text-muted);">Perbarui data pengguna dan status aktif pengemudi.</p>
+    </div>
+
+    <form method="post" class="form-card">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="form-group">
+            <label for="id_username">Username</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="id_nomor_telepon">Nomor Telepon</label>
+            {{ form.nomor_telepon }}
+            {{ form.nomor_telepon.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="id_role">Role</label>
+            {{ form.role }}
+            {{ form.role.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="id_is_active">Akun aktif</label>
+            {{ form.is_active }}
+            {{ form.is_active.errors }}
+        </div>
+
+        <button type="submit" class="btn-primary">Simpan Perubahan</button>
+        <a href="{% url 'penyedia-users' %}" class="btn-secondary">Kembali</a>
+    </form>
+</div>
+{% endblock %}

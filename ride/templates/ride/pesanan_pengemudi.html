@@ -15,6 +15,16 @@
     <div class="dash-card">
         <h3 style="color: var(--primary);">Order #{{ p.id }}</h3>
         
+        <p><strong>Layanan:</strong> 
+            {% if p.layanan == 'normalJek' %}
+                NormalJek (Rp 20.000)
+            {% elif p.layanan == 'hematJek' %}
+                HematJek (Rp 5.000)
+            {% elif p.layanan == 'premiumJek' %}
+                PremiumJek (Rp 100.000)
+            {% endif %}
+        </p>
+        
         <p><strong>Status:</strong> 
             {% if p.status == 'menunggu' %}
                 <span style="color: #d97706; font-weight: bold;">Menunggu Driver</span>

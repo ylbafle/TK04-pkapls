@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Riwayat Pesanan{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="welcome-header">
+        <h2>Riwayat Pesanan</h2>
+        <p style="color: var(--text-muted);">Lihat semua pesanan dalam sistem.</p>
+    </div>
+
+    <form method="get" class="search-form">
+        <input type="text" name="q" value="{{ query }}" placeholder="Cari lokasi, status, atau username" />
+        <button type="submit">Cari</button>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Penumpang</th>
+                    <th>Pengemudi</th>
+                    <th>Layanan</th>
+                    <th>Status</th>
+                    <th>Jemput / Tujuan</th>
+                    <th>Waktu Pesan</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pesanan in pesanan_list %}
+                    <tr>
+                        <td>{{ pesanan.id }}</td>
+                        <td>{{ pesanan.penumpang.username }}</td>
+                        <td>{% if pesanan.pengemudi %}{{ pesanan.pengemudi.username }}{% else %}-{% endif %}</td>
+                        <td>{% if pesanan.layanan == 'normalJek' %}NormalJek{% elif pesanan.layanan == 'hematJek' %}HematJek{% elif pesanan.layanan == 'premiumJek' %}PremiumJek{% else %}{{ pesanan.layanan }}{% endif %}</td>
+                        <td>{{ pesanan.get_status_display }}</td>
+                        <td>{{ pesanan.titik_jemput }} → {{ pesanan.titik_tujuan }}</td>
+                        <td>{{ pesanan.waktu_pesan }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7">Tidak ada pesanan ditemukan.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
