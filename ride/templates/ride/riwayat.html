@@ -42,16 +42,36 @@
                         <div>🚗 <strong>Layanan:</strong> {{ pesanan.layanan.nama_layanan }}</div>
                     </div>
                     
-                    <!-- Tampilkan ulasan jika ada -->
-                    {% if pesanan.ulasan %}
+                    <!-- Tampilkan rating jika sudah ada, atau tombol beri rating jika pesanan selesai -->
+                    {% if pesanan.rating %}
                         <hr style="margin: 0.75rem 0; border-color: var(--border-color);">
-                        <div>
-                            <strong>⭐ Ulasan:</strong> 
-                            {% for i in "12345"|make_list %}
-                                {% if forloop.counter <= pesanan.ulasan.rating %}⭐{% else %}☆{% endif %}
-                            {% endfor %}
-                            <br>
-                            <em style="color: var(--text-muted);">"{{ pesanan.ulasan.komentar|escape }}"</em>
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                            <div>
+                                <strong>⭐ Ulasan:</strong>
+                                {% with bintang=pesanan.rating.bintang %}
+                                    {% if bintang >= 1 %}⭐{% else %}☆{% endif %}
+                                    {% if bintang >= 2 %}⭐{% else %}☆{% endif %}
+                                    {% if bintang >= 3 %}⭐{% else %}☆{% endif %}
+                                    {% if bintang >= 4 %}⭐{% else %}☆{% endif %}
+                                    {% if bintang >= 5 %}⭐{% else %}☆{% endif %}
+                                {% endwith %}
+                                {% if pesanan.rating.komentar %}
+                                    <br>
+                                    <em style="color: var(--text-muted);">"{{ pesanan.rating.komentar }}"</em>
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'detail_rating' pesanan.id %}" 
+                               style="font-size: 0.8rem; color: var(--primary); text-decoration: none; font-weight: 600;">
+                                Lihat Detail →
+                            </a>
+                        </div>
+                    {% elif pesanan.status == 'selesai' %}
+                        <hr style="margin: 0.75rem 0; border-color: var(--border-color);">
+                        <div style="text-align: right;">
+                            <a href="{% url 'beri_rating' pesanan.id %}" class="btn-primary"
+                               style="display: inline-block; width: auto; padding: 0.5rem 1.25rem; font-size: 0.875rem; text-decoration: none;">
+                                ⭐ Beri Rating
+                            </a>
                         </div>
                     {% endif %}
                 </div>
