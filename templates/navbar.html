@@ -18,7 +18,7 @@
                 <a href="{% url 'riwayat' %}">Riwayat</a>
             {% elif user.role == 'pengemudi' %}
                 <a href="{% url 'pengemudi-pesanan' %}">Cari Pesanan</a>
-                <a href="#">Riwayat</a>
+                <a href="{% url 'riwayat-pengemudi' %}">Riwayat</a>
             {% elif user.role == 'penyedia' %}
                 <a href="{% url 'penyedia-dashboard' %}">Panel Admin</a>
                 

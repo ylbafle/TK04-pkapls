@@ -5,7 +5,7 @@
 {% block content %}
 <div class="dashboard-container" style="max-width: 900px; margin: 0 auto;">
     <div class="welcome-header">
-        <h2>📜 Riwayat Perjalanan Saya</h2>
+        <h2>Riwayat Perjalanan Saya</h2>
         <p style="color: var(--text-muted);">Daftar pesanan yang sudah Anda lakukan</p>
     </div>
 
@@ -15,7 +15,7 @@
             <input type="text" name="q" placeholder="Cari berdasarkan titik jemput atau tujuan" 
                    value="{{ query|default:'' }}" 
                    style="flex: 1; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px;">
-            <button type="submit" class="btn-primary" style="width: auto; padding: 0.75rem 1.5rem;">🔍 Cari</button>
+            <button type="submit" class="btn-primary" style="width: auto; padding: 0.75rem 1.5rem;">Cari</button>
         </div>
     </form>
 
@@ -36,10 +36,31 @@
                         </div>
                     </div>
                     <hr style="margin: 0.75rem 0; border-color: var(--border-color);">
-                    <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
-                        <div>📍 <strong>Jemput:</strong> {{ pesanan.titik_jemput }}</div>
-                        <div>🎯 <strong>Tujuan:</strong> {{ pesanan.titik_tujuan }}</div>
-                        <div>🚗 <strong>Layanan:</strong> {{ pesanan.get_layanan_display}}</div>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <!-- Route: jemput → tujuan -->
+                        <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                            <div style="display: flex; flex-direction: column; align-items: center; padding-top: 4px;">
+                                <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0;"></div>
+                                <div style="width: 1.5px; height: 43px; background: var(--border-color);"></div>
+                                <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--text-main); flex-shrink: 0;"></div>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 0.6rem; flex: 1;">
+                                <div style="font-size: 0.875rem; color: var(--text-main);">
+                                    <span style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); display: block;">Jemput</span>
+                                    {{ pesanan.titik_jemput }}
+                                </div>
+                                <div style="font-size: 0.875rem; color: var(--text-main);">
+                                    <span style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); display: block;">Tujuan</span>
+                                    {{ pesanan.titik_tujuan }}
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Layanan -->
+                        <div style="margin-top: 0.25rem;">
+                            <span style="font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.7rem; border-radius: 99px; background: var(--primary-light); color: var(--primary);">
+                                {{ pesanan.get_layanan_display }}
+                            </span>
+                        </div>
                     </div>
                     
                     <!-- Tampilkan rating jika sudah ada, atau tombol beri rating jika pesanan selesai -->
