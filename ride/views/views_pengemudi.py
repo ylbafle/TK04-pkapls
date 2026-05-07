@@ -19,7 +19,8 @@ class IsDriver(permissions.BasePermission):
         
         return request.user.role == 'pengemudi'
     
-# TC-CSRF-02 & TC-CSRF-03: 
+# TC-CSRF-02 & TC-CSRF-03: APIView dan TemplateHTMLRenderer membuat Django otomatis melakukan verifikasi token CSRF pada setiap request POST
+# Jika token salah atau tidak ada, sistem akan memberikan respon 403 Forbidden
 class AntreanPesananView(APIView):
     permission_classes = [IsDriver]
     renderer_classes = [TemplateHTMLRenderer, JSONRenderer]
