@@ -14,13 +14,14 @@
             <a href="{% url 'dashboard' %}">Dashboard</a>
             
             {% if user.role == 'penumpang' %}
-                <a href="#">Pesan Ojek</a>
-                <a href="#">Riwayat</a>
+                <a href="{% url 'penumpang-pesanan' %}">Pesan Ojek</a>
+                <a href="{% url 'riwayat' %}">Riwayat</a>
             {% elif user.role == 'pengemudi' %}
-                <a href="#">Cari Pesanan</a>
-                <a href="#">Dompet</a>
+                <a href="{% url 'pengemudi-pesanan' %}">Cari Pesanan</a>
+                <a href="#">Riwayat</a>
             {% elif user.role == 'penyedia' %}
                 <a href="{% url 'penyedia-dashboard' %}">Panel Admin</a>
+                
             {% endif %}
             
             <form method="post" action="{% url 'logout' %}" style="display: inline;">
