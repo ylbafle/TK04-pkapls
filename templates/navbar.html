@@ -11,14 +11,16 @@
 
     <div class="nav-links">
         {% if user.is_authenticated %}
-            <a href="{% url 'dashboard' %}">Dashboard</a>
-            
             {% if user.role == 'penumpang' %}
+                <a href="{% url 'dashboard' %}">Dashboard</a>
                 <a href="{% url 'penumpang-pesanan' %}">Pesan Ojek</a>
                 <a href="{% url 'riwayat' %}">Riwayat</a>
             {% elif user.role == 'pengemudi' %}
+                <a href="{% url 'dashboard' %}">Dashboard</a>
                 <a href="{% url 'pengemudi-pesanan' %}">Cari Pesanan</a>
                 <a href="{% url 'riwayat-pengemudi' %}">Riwayat</a>
+                <a href="{% url 'pengemudi-rating' %}">Rating</a>
+
             {% elif user.role == 'penyedia' %}
                 <a href="{% url 'penyedia-dashboard' %}">Panel Admin</a>
                 

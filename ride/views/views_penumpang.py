@@ -26,7 +26,6 @@ class PesananListCreateView(APIView):
     renderer_classes = [TemplateHTMLRenderer, JSONRenderer]
     template_name = 'ride/pesanan_penumpang.html'
 
-    # Kita buat fungsi pembantu agar layanan_list selalu tersedia (hardcoded)
     def get_layanan_data(self):
         return [
             {'id': 'normalJek', 'nama': 'NormalJek', 'tarif': 20000},
@@ -103,8 +102,8 @@ def beri_rating(request, pesanan_id):
         Pesanan, id=pesanan_id, penumpang=request.user, status='selesai'
     )
 
-    # ✅ FIX: hasattr() selalu True karena Django bikin descriptor otomatis.
-    #         Pakai getattr + try/except untuk cek apakah rating benar-benar ada.
+    # Hasattr() selalu True karena Django bikin descriptor otomatis.
+    # Pakai getattr + try/except untuk cek apakah rating benar-benar ada.
     try:
         _ = pesanan.rating  # akan raise Rating.DoesNotExist jika belum ada
         messages.info(request, 'Pesanan ini sudah pernah kamu beri rating.')
@@ -117,9 +116,9 @@ def beri_rating(request, pesanan_id):
         if form.is_valid():
             rating = form.save(commit=False)
             rating.pesanan = pesanan
-            # ✅ FIX: hanya set rating.penumpang jika field ini memang ada di model Rating.
-            #         Kalau model Rating tidak punya field penumpang, hapus baris di bawah.
-            #         Penumpang tetap bisa diakses via rating.pesanan.penumpang.
+            # Hanya set rating.penumpang jika field ini memang ada di model Rating.
+            # Kalau model Rating tidak punya field penumpang, hapus baris di bawah.
+            # Penumpang tetap bisa diakses via rating.pesanan.penumpang.
             if hasattr(Rating, 'penumpang'):
                 rating.penumpang = request.user
             rating.save()
@@ -141,7 +140,6 @@ def detail_rating(request, pesanan_id):
     """
     pesanan = get_object_or_404(Pesanan, id=pesanan_id, penumpang=request.user)
 
-    # ✅ FIX: sama seperti di atas, pakai try/except bukan getattr
     try:
         rating = pesanan.rating
     except Rating.DoesNotExist:
