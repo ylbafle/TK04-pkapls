@@ -3,36 +3,212 @@
 {% block title %}Dashboard - CyberJek{% endblock %}
 
 {% block content %}
+<style>
+    :root {
+        --primary-orange: #FF6B00;
+        --primary-light: #FFF5EE;
+        --text-dark: #2D3436;
+        --text-muted: #636E72;
+        --bg-light: #F9FAFB;
+        --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .dashboard-container {
+        max-width: 1100px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+        font-family: 'Inter', -apple-system, sans-serif;
+    }
+
+    /* Header Styling */
+    .welcome-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 2rem;
+        border-left: 6px solid var(--primary-orange);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .welcome-text h2 {
+        font-size: 1.75rem;
+        color: var(--text-dark);
+        margin: 0 0 0.5rem 0;
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        background: var(--primary-light);
+        color: var(--primary-orange);
+        border-radius: 99px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Stats Grid (Admin) */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-item {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        text-align: center;
+        border-bottom: 3px solid transparent;
+        transition: var(--transition);
+    }
+
+    .stat-item:hover {
+        border-bottom-color: var(--primary-orange);
+        transform: translateY(-3px);
+    }
+
+    .stat-value {
+        display: block;
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--primary-orange);
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    /* Action Card Grid */
+    .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .dash-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        transition: var(--transition);
+        border: 1px solid #F0F0F0;
+        cursor: pointer;
+    }
+
+    .dash-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 30px rgba(255, 107, 0, 0.15);
+        border-color: var(--primary-orange);
+    }
+
+    .dash-card svg {
+        width: 56px;
+        height: 56px;
+        stroke: var(--primary-orange);
+        background: var(--primary-light);
+        padding: 12px;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        transition: var(--transition);
+    }
+
+    .dash-card:hover svg {
+        background: var(--primary-orange);
+        stroke: white;
+    }
+
+    .dash-card h3 {
+        color: var(--text-dark);
+        font-size: 1.25rem;
+        margin-bottom: 0.75rem;
+        font-weight: 700;
+    }
+
+    .dash-card p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    .alert-error {
+        background: #FFF5F5;
+        color: #C0392B;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border-left: 5px solid #C0392B;
+        font-weight: 500;
+    }
+
+    @media (max-width: 640px) {
+        .welcome-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        .card-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
 <div class="dashboard-container">
     
     <div class="welcome-header">
-        <h2>Halo, {{ user.username }}! 👋</h2>
-        <p style="color: var(--text-muted);">
-            Masuk sebagai: <strong>{{ user.get_role_display|default:user.role }}</strong>
-        </p>
+        <div class="welcome-text">
+            <h2>Halo, {{ user.username }}! 👋</h2>
+            <p style="margin: 0; color: var(--text-muted);">Senang melihat Anda kembali hari ini.</p>
+        </div>
+        <div class="role-badge">
+            {{ user.get_role_display|default:user.role }}
+        </div>
     </div>
 
     <!-- ================= DASHBOARD PENUMPANG ================= -->
     {% if user.role == 'penumpang' %}
         <div class="card-grid">
             <a href="{% url 'penumpang-pesanan' %}" class="dash-card">
-                <!-- icon map pin -->
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                     <circle cx="12" cy="10" r="3"></circle>
                 </svg>
                 <h3>Pesan Ojek</h3>
-                <p>Cari driver di sekitarmu</p>
+                <p>Mau pergi ke mana hari ini? Cari driver terbaik di sekitarmu dengan cepat.</p>
             </a>
 
             <a href="{% url 'riwayat' %}" class="dash-card">
-                <!-- icon history -->
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="12 6 12 12 16 14"></polyline>
                 </svg>
                 <h3>Riwayat Pesanan</h3>
-                <p>Lihat perjalanan sebelumnya</p>
+                <p>Pantau perjalananmu dan cek kembali struk pembayaran sebelumnya.</p>
+            </a>
+
+            <a href="#" class="dash-card">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+                    <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+                    <path d="M18 12h-4v4h4v-4z"></path>
+                </svg>
+                <h3>Dompet Digital</h3>
+                <p>Isi saldo secara instan untuk kemudahan transaksi non-tunai yang aman.</p>
             </a>
         </div>
 
@@ -40,28 +216,26 @@
     {% elif user.role == 'pengemudi' %}
         <div class="card-grid">
             <a href="{% url 'pengemudi-pesanan' %}" class="dash-card">
-                <!-- icon radar/search -->
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <path d="M12 2v20"></path>
                     <path d="M2 12h20"></path>
                 </svg>
                 <h3>Cari Orderan</h3>
-                <p>Lihat pesanan masuk terdekat</p>
+                <p>Aktifkan radar dan dapatkan pesanan terdekat dari lokasi Anda sekarang.</p>
             </a>
 
             <a href="#" class="dash-card">
-                <!-- icon list -->
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="8" y1="6" x2="21" y2="6"></line>
                     <line x1="8" y1="12" x2="21" y2="12"></line>
                     <line x1="8" y1="18" x2="21" y2="18"></line>
-                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                    <circle cx="3" cy="6" r="1"></circle>
+                    <circle cx="3" cy="12" r="1"></circle>
+                    <circle cx="3" cy="18" r="1"></circle>
                 </svg>
-                <h3>Riwayat Pekerjaan</h3>
-                <p>Detail orderan yang diselesaikan</p>
+                <h3>Riwayat Kerja</h3>
+                <p>Lihat performa Anda dan detail seluruh pekerjaan yang telah diselesaikan.</p>
             </a>
 
             <a href="{% url 'pengemudi-rating' %}" class="dash-card">
@@ -73,46 +247,66 @@
                 <p>Lihat penilaian dari penumpang</p>
             </a>
 
-    <!-- ================= DASHBOARD ADMIN (PENYEDIA LAYANAN) ================= -->
-    {% elif user.role == 'penyedia_layanan' %}
-        <div class="card-grid">
-            <a href="/admin/" class="dash-card">
-                <!-- icon database -->
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
-                </svg>
-                <h3>Master Data</h3>
-                <p>Kelola data utama sistem</p>
-            </a>
+    <!-- ================= DASHBOARD ADMIN (PENYEDIA) ================= -->
+    {% elif user.role == 'penyedia' %}
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-value">{{ total_penumpang }}</span>
+                <span class="stat-label">Total Penumpang</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ total_pengemudi }}</span>
+                <span class="stat-label">Total Pengemudi</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ active_drivers }}</span>
+                <span class="stat-label">Pengemudi Aktif</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ total_pesanan }}</span>
+                <span class="stat-label">Total Pesanan</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ total_rating }}</span>
+                <span class="stat-label">Total Rating</span>
+            </div>
+        </div>
 
-            <a href="#" class="dash-card">
-                <!-- icon users -->
+        <div class="card-grid">
+            <a href="{% url 'penyedia-users' %}" class="dash-card">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                     <circle cx="9" cy="7" r="4"></circle>
                     <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                     <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                 </svg>
-                <h3>Kelola Pengguna</h3>
-                <p>Pantau akun penumpang & driver</p>
+                <h3>Manajemen Pengguna</h3>
+                <p>Verifikasi akun driver baru dan kelola database penumpang.</p>
             </a>
-
-            <a href="#" class="dash-card">
-                <!-- icon activity chart -->
+            
+            <a href="{% url 'penyedia-orders' %}" class="dash-card">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
                 </svg>
-                <h3>Pantau Transaksi</h3>
-                <p>Lihat aktivitas pesanan live</p>
+                <h3>Monitoring Pesanan</h3>
+                <p>Pantau semua transaksi dan status pesanan yang sedang berjalan.</p>
+            </a>
+            
+            <a href="{% url 'penyedia-ratings' %}" class="dash-card">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 10.26 23.77 11.38 17.88 17.09 19.24 25.77 12 21.77 4.76 25.77 6.12 17.09 0.23 11.38 8.91 10.26 12 2"></polygon>
+                </svg>
+                <h3>Ulasan & Rating</h3>
+                <p>Analisis feedback pengguna untuk meningkatkan kualitas layanan.</p>
             </a>
         </div>
     
     {% else %}
-        <!-- fallback kalau rolenya kosong -->
-        <div class="alert alert-error">
-            Wah, role Anda belum diset dengan benar di database.
+        <div class="alert-error">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                <span>Akun Anda belum memiliki akses peran (Role) yang valid. Hubungi admin sistem.</span>
+            </div>
         </div>
     {% endif %}
 

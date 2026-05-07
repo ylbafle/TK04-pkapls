@@ -5,6 +5,10 @@ from rest_framework.response import Response
 from rest_framework import status, permissions
 from rest_framework.renderers import TemplateHTMLRenderer, JSONRenderer
 from ride.forms import RatingForm
+from ..models import Pesanan
+from ..serializers import PesananSerializer
+
+from ride.models import Pesanan, Rating, LAYANAN_TARIF
 from ride.models import Pesanan, Rating
 from ride.serializers import PesananSerializer
 from django.contrib.auth.decorators import login_required
@@ -22,11 +26,12 @@ class PesananListCreateView(APIView):
     renderer_classes = [TemplateHTMLRenderer, JSONRenderer]
     template_name = 'ride/pesanan_penumpang.html'
 
+    # Kita buat fungsi pembantu agar layanan_list selalu tersedia (hardcoded)
     def get_layanan_data(self):
         return [
-            {'id': 1, 'nama': 'NormalJek',  'tarif': 20000},
-            {'id': 2, 'nama': 'HematJek',   'tarif': 5000},
-            {'id': 3, 'nama': 'PremiumJek', 'tarif': 100000},
+            {'id': 'normalJek', 'nama': 'NormalJek', 'tarif': 20000},
+            {'id': 'hematJek', 'nama': 'HematJek', 'tarif': 5000},
+            {'id': 'premiumJek', 'nama': 'PremiumJek', 'tarif': 100000},
         ]
 
     def get(self, request):

@@ -5,12 +5,18 @@ from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
 
 
-class Layanan(models.Model):
-    nama_layanan = models.CharField(max_length=50)
-    tarif_dasar = models.IntegerField(help_text="Tarif dasar per perjalanan")
+# Layanan didefinisikan sebagai hardcoded choices
+LAYANAN_CHOICES = (
+    ('normalJek', 'NormalJek'),
+    ('hematJek', 'HematJek'),
+    ('premiumJek', 'PremiumJek'),
+)
 
-    def __str__(self):
-        return self.nama_layanan
+LAYANAN_TARIF = {
+    'normalJek': 20000,
+    'hematJek': 5000,
+    'premiumJek': 100000,
+}
 
 
 class Pesanan(models.Model):
@@ -22,7 +28,7 @@ class Pesanan(models.Model):
     )
     penumpang = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='pesanan_penumpang')
     pengemudi = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='pesanan_pengemudi')
-    layanan = models.ForeignKey(Layanan, on_delete=models.CASCADE)
+    layanan = models.CharField(max_length=20, choices=LAYANAN_CHOICES, default='normalJek')
 
     # TC-CI-04g: Karakter berbahaya seperti <script> akan disimpan sebagai string literal
     # Saat dirender di template Django menggunakan {{ }}, karakter akan otomatis di-escape (hal ini sebagai XSS Protection)

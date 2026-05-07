@@ -19,8 +19,9 @@
             {% elif user.role == 'pengemudi' %}
                 <a href="{% url 'pengemudi-pesanan' %}">Cari Pesanan</a>
                 <a href="#">Riwayat</a>
-            {% elif user.role == 'penyedia_layanan' %}
-                <a href="/admin/">Panel Admin</a>
+            {% elif user.role == 'penyedia' %}
+                <a href="{% url 'penyedia-dashboard' %}">Panel Admin</a>
+                
             {% endif %}
             
             <form method="post" action="{% url 'logout' %}" style="display: inline;">

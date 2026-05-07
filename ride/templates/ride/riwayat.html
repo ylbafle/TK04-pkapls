@@ -39,7 +39,7 @@
                     <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
                         <div>📍 <strong>Jemput:</strong> {{ pesanan.titik_jemput }}</div>
                         <div>🎯 <strong>Tujuan:</strong> {{ pesanan.titik_tujuan }}</div>
-                        <div>🚗 <strong>Layanan:</strong> {{ pesanan.layanan.nama_layanan }}</div>
+                        <div>🚗 <strong>Layanan:</strong> {{ pesanan.get_layanan_display}}</div>
                     </div>
                     
                     <!-- Tampilkan rating jika sudah ada, atau tombol beri rating jika pesanan selesai -->

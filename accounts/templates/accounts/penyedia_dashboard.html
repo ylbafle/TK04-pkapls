@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Panel Penyedia Layanan{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="welcome-header">
+        <h2>Panel Penyedia Layanan</h2>
+        <p style="color: var(--text-muted);">Kelola master data dan awasi transaksi sistem.</p>
+    </div>
+
+    <div class="card-grid">
+        <div class="dash-card">
+            <h3>{{ total_penumpang }}</h3>
+            <p>Total Penumpang</p>
+        </div>
+        <div class="dash-card">
+            <h3>{{ total_pengemudi }}</h3>
+            <p>Total Pengemudi</p>
+        </div>
+        <div class="dash-card">
+            <h3>{{ active_drivers }}</h3>
+            <p>Pengemudi Aktif</p>
+        </div>
+        <div class="dash-card">
+            <h3>{{ total_pesanan }}</h3>
+            <p>Semua Pesanan</p>
+        </div>
+        <div class="dash-card">
+            <h3>{{ total_rating }}</h3>
+            <p>Jumlah Rating</p>
+        </div>
+    </div>
+
+    <div class="card-grid">
+        <a href="{% url 'penyedia-users' %}" class="dash-card">
+            <h3>Manajemen Pengguna</h3>
+            <p>Lihat dan edit data Penumpang / Pengemudi</p>
+        </a>
+        <a href="{% url 'penyedia-orders' %}" class="dash-card">
+            <h3>Riwayat Pesanan</h3>
+            <p>Awasi transaksi seluruh sistem</p>
+        </a>
+        <a href="{% url 'penyedia-ratings' %}" class="dash-card">
+            <h3>Daftar Rating</h3>
+            <p>Tinjau rating penumpang untuk driver</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

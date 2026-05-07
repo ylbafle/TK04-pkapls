@@ -26,9 +26,16 @@ class AntreanPesananView(APIView):
         from django.db.models import Q
         pesanan = Pesanan.objects.filter(
             Q(status='menunggu') | Q(status='diambil', pengemudi=request.user)
-        ).select_related('layanan').order_by('waktu_pesan')
+        ).order_by('waktu_pesan')
         
-        return Response({'pesanan': pesanan})
+        # Hardcoded layanan data
+        layanan_list = [
+            {'id': 'normalJek', 'nama': 'NormalJek', 'tarif': 20000},
+            {'id': 'hematJek', 'nama': 'HematJek', 'tarif': 5000},
+            {'id': 'premiumJek', 'nama': 'PremiumJek', 'tarif': 100000},
+        ]
+        
+        return Response({'pesanan': pesanan, 'layanan_list': layanan_list})
 
 class UpdateStatusPesananView(APIView):
     permission_classes = [IsDriver]
