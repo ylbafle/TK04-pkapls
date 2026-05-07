@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Riwayat Kerja - CyberJek{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 900px; margin: 0 auto;">
+    <div class="welcome-header">
+        <h2>Riwayat Kerja Saya</h2>
+        <p style="color: var(--text-muted);">Daftar perjalanan yang sudah Anda selesaikan</p>
+    </div>
+
+    <form method="get" action="" style="margin-bottom: 2rem;">
+        <div style="display: flex; gap: 0.5rem;">
+            <input type="text" name="q" placeholder="Cari berdasarkan titik jemput atau tujuan"
+                   value="{{ query|default:'' }}"
+                   style="flex: 1; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px;">
+            <button type="submit" class="btn-primary" style="width: auto; padding: 0.75rem 1.5rem;">Cari</button>
+        </div>
+    </form>
+
+    {% if pesanan_list %}
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for pesanan in pesanan_list %}
+                <div style="background: var(--white); border-radius: 12px; padding: 1.25rem; border: 1px solid var(--border-color);">
+                    <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 0.5rem;">
+                        <div>
+                            <strong style="color: var(--primary);">Pesanan #{{ pesanan.id }}</strong>
+                            <span class="status-{{ pesanan.status|default:'default' }}"
+                                  style="margin-left: 1rem; font-size: 0.875rem; padding: 0.25rem 0.75rem; border-radius: 20px;">
+                                {{ pesanan.get_status_display }}
+                            </span>
+                        </div>
+                        <div style="font-size: 0.875rem; color: var(--text-muted);">
+                            {{ pesanan.waktu_pesan|date:"d M Y, H:i" }}
+                        </div>
+                    </div>
+                    <hr style="margin: 0.75rem 0; border-color: var(--border-color);">
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <!-- Route: jemput → tujuan -->
+                    <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                        <div style="display: flex; flex-direction: column; align-items: center; padding-top: 4px;">
+                            <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0;"></div>
+                            <div style="width: 1.5px; height: 43px; background: var(--border-color);"></div>
+                            <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--text-main); flex-shrink: 0;"></div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 0.6rem; flex: 1;">
+                            <div style="font-size: 0.875rem; color: var(--text-main);">
+                                <span style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); display: block;">Jemput</span>
+                                {{ pesanan.titik_jemput }}
+                            </div>
+                            <div style="font-size: 0.875rem; color: var(--text-main);">
+                                <span style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); display: block;">Tujuan</span>
+                                {{ pesanan.titik_tujuan }}
+                            </div>
+                        </div>
+                        <!-- Penumpang rata kanan, sejajar rute -->
+                        <div style="text-align: right; flex-shrink: 0;">
+                            <span style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); display: block;">Penumpang</span>
+                            <span style="font-size: 0.875rem; font-weight: 600; color: var(--text-main);">{{ pesanan.penumpang.username }}</span>
+                        </div>
+                    </div>
+                    <!-- Layanan pill -->
+                    <div style="margin-top: 0.25rem;">
+                        <span style="font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.7rem; border-radius: 99px; background: var(--primary-light); color: var(--primary);">
+                            {{ pesanan.get_layanan_display }}
+                        </span>
+                    </div>
+                </div>
+
+                    <!-- Tampilkan rating yang diterima jika ada -->
+                    {% if pesanan.rating %}
+                        <hr style="margin: 0.75rem 0; border-color: var(--border-color);">
+                        <div>
+                            <strong>⭐ Rating diterima:</strong>
+                            {% with bintang=pesanan.rating.bintang %}
+                                {% if bintang >= 1 %}⭐{% else %}☆{% endif %}
+                                {% if bintang >= 2 %}⭐{% else %}☆{% endif %}
+                                {% if bintang >= 3 %}⭐{% else %}☆{% endif %}
+                                {% if bintang >= 4 %}⭐{% else %}☆{% endif %}
+                                {% if bintang >= 5 %}⭐{% else %}☆{% endif %}
+                            {% endwith %}
+                            {% if pesanan.rating.komentar %}
+                                <br><em style="color: var(--text-muted);">"{{ pesanan.rating.komentar }}"</em>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="background: var(--white); border-radius: 12px; padding: 2rem; text-align: center; color: var(--text-muted);">
+            {% if query %}
+                Tidak ada pesanan yang cocok dengan kata kunci "{{ query }}".
+            {% else %}
+                Belum ada riwayat kerja. Yuk, ambil orderan pertama Anda!
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

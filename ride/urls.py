@@ -12,5 +12,6 @@ urlpatterns = [
     path('riwayat/', views.riwayat_pesanan, name='riwayat'),
     path('rating/<int:pesanan_id>/', views.beri_rating, name='beri_rating'),
     path('rating/<int:pesanan_id>/detail/', views.detail_rating, name='detail_rating'),
-    path('pengemudi/rating/', DriverRatingView.as_view(), name='pengemudi-rating')
+    path('pengemudi/rating/', DriverRatingView.as_view(), name='pengemudi-rating'),
+    path('pengemudi/riwayat/', views.riwayat_pengemudi, name='riwayat-pengemudi'),
 ]

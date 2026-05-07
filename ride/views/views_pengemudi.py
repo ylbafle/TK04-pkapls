@@ -1,6 +1,9 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+from django.db.models import Q  
 from django.shortcuts import get_object_or_404
 from ..models import Pesanan
 from ..serializers import DriverUpdateSerializer
@@ -94,3 +97,23 @@ class DriverRatingView(APIView):
         return Response({
             'ratings': ratings
         })
+    
+@login_required(login_url='login')
+def riwayat_pengemudi(request):
+    query = request.GET.get('q', '')
+    # Filter berdasarkan pengemudi, bukan penumpang
+    pesanan_list = Pesanan.objects.filter(
+        pengemudi=request.user,
+        status__in=['selesai', 'batal']
+    ).order_by('-waktu_pesan')
+
+    if query:
+        pesanan_list = pesanan_list.filter(
+            Q(titik_jemput__icontains=query) |
+            Q(titik_tujuan__icontains=query)
+        )
+
+    return render(request, 'ride/riwayat_pengemudi.html', {
+        'pesanan_list': pesanan_list,
+        'query': query,
+    })
