@@ -37,12 +37,12 @@ body {
 
 /* GANTI BAGIAN MAIN-CONTENT INI */
 .main-content {
-    flex: 1; /* Biar dia menuhin sisa ruang kosong antara navbar & footer */
+    flex: 1;
     display: flex;
-    justify-content: center; /* Konten di tengah secara horizontal */
-    align-items: center; /* Konten di tengah secara vertikal */
-    padding: 2rem;
-    width: 100%; /* Pastikan lebarnya 100% */
+    justify-content: center;
+    align-items: flex-start; /* 🔥 ubah ini */
+    padding: 3rem 1rem;
+    width: 100%;
 }
 /* styling buat form container (login/register) */
 .form-container {
@@ -159,6 +159,26 @@ body {
     width: 64px;
     height: 64px;
     stroke: var(--primary); 
+}
+
+.status-selesai { 
+    background: #dcfce7; 
+    color: #166534; 
+}
+
+.status-menunggu { 
+    background: #fff3e3; 
+    color: #b45309; 
+}
+
+.status-diambil { 
+    background: #e0f2fe; 
+    color: #0369a1; 
+}
+
+.status-batal, .status-default { 
+    background: #fee2e2; 
+    color: #991b1b; 
 }
 
 /* ================= DASHBOARD LAYOUT ================= */
@@ -286,4 +306,35 @@ body {
     border-top: 1px solid var(--border-color);
     margin-top: auto; /* Ini sihirnya biar footer selalu nempel di bawah */
     width: 100%;
+}
+
+.rating-container {
+    max-width: 600px;
+    width: 100%;
+}
+
+.rating-card {
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.rating-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+}
+
+.rating-stars {
+    color: #f59e0b;
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+}
+
+.rating-comment {
+    font-size: 0.9rem;
+    color: var(--text-main);
 }

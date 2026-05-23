@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+{% block title %}Manajemen Pengguna - CyberJek{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-orange: #FF6B00;
+        --primary-light: #FFF5EE;
+        --text-dark: #2D3436;
+        --text-muted: #636E72;
+        --border-color: #F0F0F0;
+        --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        --transition: all 0.2s ease;
+    }
+
+    .dashboard-container {
+        max-width: 1100px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+        font-family: 'Inter', -apple-system, sans-serif;
+    }
+
+    /* Header */
+    .welcome-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 2rem;
+        border-left: 6px solid var(--primary-orange);
+    }
+
+    .welcome-header h2 {
+        font-size: 1.75rem;
+        color: var(--text-dark);
+        margin: 0 0 0.5rem 0;
+    }
+
+    /* Search Section */
+    .search-section {
+        background: white;
+        padding: 1.25rem;
+        border-radius: 12px;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 1.5rem;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 10px;
+    }
+
+    .search-form input {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        outline: none;
+        transition: var(--transition);
+    }
+
+    .search-form input:focus {
+        border-color: var(--primary-orange);
+        box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
+    }
+
+    .search-form button {
+        background: var(--primary-orange);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .search-form button:hover {
+        background: #e66000;
+        transform: translateY(-1px);
+    }
+
+    /* Table Styling */
+    .table-container {
+        background: white;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .table th {
+        background: #FDFDFD;
+        padding: 1rem 1.5rem;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .table td {
+        padding: 1.25rem 1.5rem;
+        color: var(--text-dark);
+        border-bottom: 1px solid var(--border-color);
+        font-size: 0.95rem;
+    }
+
+    .table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .table tr:hover {
+        background-color: #FAFAFA;
+    }
+
+    /* Badges */
+    .badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 99px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .badge-penumpang { background: #E3F2FD; color: #1976D2; }
+    .badge-pengemudi { background: var(--primary-light); color: var(--primary-orange); }
+    
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .dot {
+        height: 8px;
+        width: 8px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .dot-active { background-color: #27AE60; }
+    .dot-inactive { background-color: #BDC3C7; }
+
+    /* Action Link */
+    .btn-edit {
+        color: var(--primary-orange);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        transition: var(--transition);
+        border: 1px solid transparent;
+    }
+
+    .btn-edit:hover {
+        background: var(--primary-light);
+        border-color: var(--primary-orange);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem !important;
+        color: var(--text-muted);
+    }
+
+    @media (max-width: 768px) {
+        .search-form { flex-direction: column; }
+        .table-responsive { overflow-x: auto; }
+    }
+</style>
+
+<div class="dashboard-container">
+    <div class="welcome-header">
+        <h2>Manajemen Pengguna</h2>
+        <p style="margin: 0; color: var(--text-muted);">Kelola akses dan informasi akun seluruh ekosistem CyberJek.</p>
+    </div>
+
+    <div class="search-section">
+        <form method="get" class="search-form">
+            <input type="text" name="q" value="{{ query }}" placeholder="Cari username, nama, atau nomor telepon..." />
+            <button type="submit">
+                <span style="display: flex; align-items: center; gap: 8px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    Cari Data
+                </span>
+            </button>
+        </form>
+    </div>
+
+    <div class="table-container">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Peran / Role</th>
+                        <th>Nomor Telepon</th>
+                        <th>Status Driver</th>
+                        <th style="text-align: right;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                        <tr>
+                            <td style="font-weight: 600;">{{ user.username }}</td>
+                            <td>
+                                <span class="badge {% if user.role == 'pengemudi' %}badge-pengemudi{% else %}badge-penumpang{% endif %}">
+                                    {{ user.get_role_display }}
+                                </span>
+                            </td>
+                            <td>{{ user.nomor_telepon|default:'<span style="color:#CCC">—</span>'|safe }}</td>
+                            <td>
+                                {% if user.role == 'pengemudi' %}
+                                    <div class="status-pill">
+                                        <span class="dot {% if user.is_active %}dot-active{% else %}dot-inactive{% endif %}"></span>
+                                        {{ user.is_active|yesno:'Aktif,Tidak Aktif' }}
+                                    </div>
+                                {% else %}
+                                    <span style="color:#CCC">—</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right;">
+                                <a href="{% url 'penyedia-edit-user' user.id %}" class="btn-edit">
+                                    Edit Profil
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#CCC" stroke-width="1" style="margin-bottom: 1rem;"><circle cx="12" cy="12" r="10"></circle><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                                <p>Tidak ada pengguna yang ditemukan dengan kriteria tersebut.</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

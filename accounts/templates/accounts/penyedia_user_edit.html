@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Pengguna - CyberJek{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-orange: #FF6B00;
+        --primary-light: #FFF5EE;
+        --text-dark: #2D3436;
+        --text-muted: #636E72;
+        --border-color: #E0E0E0;
+        --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        --transition: all 0.2s ease;
+    }
+
+    .dashboard-container {
+        max-width: 700px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+        font-family: 'Inter', -apple-system, sans-serif;
+    }
+
+    /* Header */
+    .welcome-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 2rem;
+        border-left: 6px solid var(--primary-orange);
+    }
+
+    .welcome-header h2 {
+        font-size: 1.75rem;
+        color: var(--text-dark);
+        margin: 0 0 0.5rem 0;
+    }
+
+    /* Form Card */
+    .form-card {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #F0F0F0;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    /* Styling Django Form Inputs */
+    .form-group input[type="text"],
+    .form-group input[type="number"],
+    .form-group input[type="email"],
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: var(--transition);
+        outline: none;
+        background-color: #FAFAFA;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        border-color: var(--primary-orange);
+        background-color: white;
+        box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
+    }
+
+    /* Checkbox Styling */
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--primary-light);
+        padding: 1rem;
+        border-radius: 8px;
+        margin-top: 0.5rem;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--primary-orange);
+        cursor: pointer;
+    }
+
+    /* Error Handling */
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0.25rem 0 0 0;
+        color: #E74C3C;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .non-field-errors {
+        background: #FDEDEC;
+        color: #E74C3C;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        border: 1px solid #FADBD8;
+    }
+
+    /* Buttons */
+    .button-group {
+        display: flex;
+        gap: 12px;
+        margin-top: 2rem;
+    }
+
+    .btn-primary {
+        background: var(--primary-orange);
+        color: white;
+        border: none;
+        padding: 0.8rem 2rem;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition);
+        flex: 2;
+        font-size: 1rem;
+    }
+
+    .btn-primary:hover {
+        background: #e66000;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 107, 0, 0.2);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--text-muted);
+        border: 1px solid var(--border-color);
+        padding: 0.8rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        text-align: center;
+        transition: var(--transition);
+        flex: 1;
+        font-size: 1rem;
+    }
+
+    .btn-secondary:hover {
+        background: #F5F5F5;
+        color: var(--text-dark);
+        border-color: #CCC;
+    }
+
+    @media (max-width: 600px) {
+        .button-group { flex-direction: column; }
+        .btn-primary, .btn-secondary { width: 100%; }
+    }
+</style>
+
+<div class="dashboard-container">
+    <div class="welcome-header">
+        <h2>Edit Pengguna</h2>
+        <p style="margin: 0; color: var(--text-muted);">Perbarui profil pengguna atau ubah status akses akun.</p>
+    </div>
+
+    <div class="form-card">
+        <form method="post">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="non-field-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.nomor_telepon.id_for_label }}">Nomor Telepon</label>
+                {{ form.nomor_telepon }}
+                {{ form.nomor_telepon.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.role.id_for_label }}">Peran (Role)</label>
+                {{ form.role }}
+                {{ form.role.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Status Keaktifan</label>
+                <div class="checkbox-group">
+                    {{ form.is_active }}
+                    <span style="font-size: 0.9rem; color: var(--text-dark);">Centang untuk mengaktifkan akun ini</span>
+                </div>
+                {{ form.is_active.errors }}
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-primary">
+                    <span style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                        Simpan Perubahan
+                    </span>
+                </button>
+                <a href="{% url 'penyedia-users' %}" class="btn-secondary">Batal</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

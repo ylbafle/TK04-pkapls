@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pesan Ojek - CyberJek{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="welcome-header">
+        <h2>Pesan Perjalanan Baru</h2>
+        <p>Gunakan layanan kami dengan aman dan nyaman.</p>
+    </div>
+
+    <div class="form-container" style="max-width: 600px; margin: 0 auto 3rem auto;">
+        <form method="POST" action="{% url 'penumpang-pesanan' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Pilih Layanan</label>
+                <select name="layanan" id="layanan-select" required>
+                    <option value="" disabled selected>-- Pilih Layanan --</option>
+                    {% for l in layanan_list %}
+                        <option value="{{ l.id }}" data-tarif="{{ l.tarif }}">{{ l.nama }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+                <div id="price-info" style="margin-top: -10px; margin-bottom: 15px; display: none;">
+                <p style="font-size: 0.9rem; color: var(--text-main); font-weight: 600;">
+                    Estimasi Tarif: <span id="display-tarif" style="color: var(--primary);">Rp 0</span>
+                </p>
+            </div>
+            <div class="form-group">
+                <label>Titik Jemput</label>
+                <input type="text" name="titik_jemput" placeholder="Lokasi jemput" required>
+            </div>
+            <div class="form-group">
+                <label>Titik Tujuan</label>
+                <input type="text" name="titik_tujuan" placeholder="Lokasi tujuan" required>
+            </div>
+            <button type="submit" class="btn-primary">Konfirmasi Pesanan</button>
+        </form>
+    </div>
+
+    <div class="welcome-header">
+        <h3>Riwayat Perjalanan Anda</h3>
+    </div>
+
+    <div class="card-grid">
+        {% for p in pesanan %}
+        <div class="dash-card" style="align-items: flex-start; text-align: left;">
+            <div style="display: flex; justify-content: space-between; width: 100%; margin-bottom: 10px;">
+                <span class="alert {% if p.status == 'menunggu' %}alert-success{% else %}alert-error{% endif %}" 
+                      style="padding: 4px 8px; font-size: 11px; margin: 0; font-weight: 600;">
+                    {{ p.status|upper }}
+                </span>
+                <small style="color: var(--text-muted);">{{ p.waktu_pesan|date:"d M, H:i" }}</small>
+            </div>
+            <h3>Ke: {{ p.titik_tujuan }}</h3>
+            <p style="font-size: 0.9rem;"><strong>Dari:</strong> {{ p.titik_jemput }}</p>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">
+                Driver: {{ p.pengemudi|default:"Mencari..." }}
+            </p>
+
+            {% if p.status == 'menunggu' %}
+            <form method="POST" action="{% url 'batal-pesanan' p.id %}" style="margin-top: 10px; width: 100%;">
+                {% csrf_token %}
+                <button type="submit" class="btn-primary" 
+                        style="background-color: #ef4444; padding: 0.5rem; font-size: 0.8rem;">
+                    Batalkan Pesanan
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
+        {% empty %}
+        <p class="text-center" style="grid-column: 1/-1;">Anda belum memiliki riwayat perjalanan.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const layananSelect = document.getElementById('layanan-select');
+        const priceInfo = document.getElementById('price-info');
+        const displayTarif = document.getElementById('display-tarif');
+
+        layananSelect.addEventListener('change', function() {
+            // Ambil atribut data-tarif dari option yang dipilih
+            const selectedOption = this.options[this.selectedIndex];
+            const tarif = selectedOption.getAttribute('data-tarif');
+
+            if (tarif) {
+                // Format angka ke Rupiah
+                const formatter = new Intl.NumberFormat('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR',
+                    minimumFractionDigits: 0
+                });
+                
+                displayTarif.innerText = formatter.format(tarif);
+                priceInfo.style.display = 'block';
+            } else {
+                priceInfo.style.display = 'none';
+            }
+        });
+    });
+</script>
+
+{% endblock %}

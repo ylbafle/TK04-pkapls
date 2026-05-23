@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Beri Rating — RideApp{% endblock %}
+
+{% block extra_css %}
+<style>
+.rating-container {
+    width: 100%;
+    max-width: 560px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+/* HEADER */
+.rating-header {
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+    padding: 2rem;
+    color: white;
+}
+
+.rating-header h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.rating-header p {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+/* SUMMARY */
+.pesanan-summary {
+    background: #f9fafb;
+    margin: 1.5rem;
+    padding: 1rem;
+    border-radius: 12px;
+}
+
+.route {
+    font-weight: 600;
+}
+
+.meta {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+/* BODY */
+.rating-body {
+    padding: 0 1.5rem 1.5rem;
+}
+
+/* RATING */
+.star-options {
+    display: flex;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.star-option {
+    flex: 1;
+    text-align: center;
+    padding: 0.6rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.star-option:hover {
+    border-color: #f97316;
+}
+
+.star-option input {
+    display: none;
+}
+
+/* fallback tanpa :has */
+.star-option input:checked ~ .content {
+    color: #f97316;
+    font-weight: 600;
+}
+
+.star-option input:checked {
+    outline: none;
+}
+
+.star-option.active {
+    border-color: #f97316;
+    background: #fff2df;
+}
+
+.star-icon {
+    display: block;
+    font-size: 1.2rem;
+}
+
+/* TEXTAREA */
+textarea {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 0.7rem;
+    margin-top: 0.5rem;
+}
+
+.char-hint {
+    font-size: 0.75rem;
+    text-align: right;
+    color: #6b7280;
+    margin-bottom: 1rem;
+}
+
+/* BUTTONS */
+.action-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-cancel {
+    flex: 1;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 0.7rem;
+    text-align: center;
+    text-decoration: none;
+    color: #374151;
+}
+
+.btn-submit {
+    flex: 2;
+    border: none;
+    background: #f97316;
+    color: white;
+    border-radius: 8px;
+    padding: 0.7rem;
+    cursor: pointer;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="rating-container">
+
+    <div class="rating-header">
+        <h2>Beri rating perjalanan</h2>
+        <p>Bantu pengemudi dengan feedback jujurmu</p>
+    </div>
+
+    <div class="pesanan-summary">
+        <div class="route">
+            {{ pesanan.titik_jemput }} → {{ pesanan.titik_tujuan }}
+        </div>
+        <div class="meta">
+            Pesanan #{{ pesanan.id }} · {{ pesanan.waktu_pesan|date:"d M Y, H:i" }}
+        </div>
+    </div>
+
+    <form method="POST" action="{% url 'beri_rating' pesanan.id %}" class="rating-body">
+        {% csrf_token %}
+
+        <label><b>Nilai rating (wajib)</b></label>
+
+        <div class="star-options">
+            {% for value, display in form.bintang.field.choices %}
+            <label class="star-option">
+                <input type="radio" name="bintang" value="{{ value }}">
+                <div class="content">
+                    <span class="star-icon">★</span>
+                    <div style="font-size:0.75rem">{{ display }}</div>
+                </div>
+            </label>
+            {% endfor %}
+        </div>
+
+        <label>Komentar (opsional)</label>
+        <textarea name="komentar" maxlength="500"
+        placeholder="Ceritakan pengalamanmu..."></textarea>
+
+        <div class="char-hint">0 / 500</div>
+
+        <div class="action-row">
+            <a href="{% url 'riwayat' %}" class="btn-cancel">Batal</a>
+            <button type="submit" class="btn-submit">Kirim rating ✓</button>
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}
